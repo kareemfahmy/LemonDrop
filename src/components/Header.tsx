@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { nav } from '@/data/site';
-import { startScroll, stopScroll } from '@/engine';
+import { scrollToTarget, startScroll, stopScroll } from '@/engine';
 import { DButton, Roll } from './Links';
 import { Mark } from './Mark';
 
@@ -43,7 +43,14 @@ export function Header() {
 
   return (
     <header className="header" data-header>
-      <Link className="header__logo" href="/" aria-label="LemonDrop, home" data-label="Home">
+      <Link
+        className="header__logo"
+        href="/"
+        aria-label="LemonDrop, home"
+        data-label="Home"
+        // Already home: glide back to the hero instead of doing nothing.
+        onClick={(e) => { if (path === '/') { e.preventDefault(); scrollToTarget(0); } }}
+      >
         <Mark className="header__mark" />
       </Link>
       <nav className="header__nav" aria-label="Main">

@@ -473,15 +473,19 @@ function thread() {
   onPage(({ intro, instant }) => {
     const el = document.querySelector<HTMLElement>('[data-thread]');
     const heroD = document.querySelector<SVGElement>('.hero__title .wm__g--d .wm__shape');
-    const stopD = document.querySelector<HTMLElement>('[data-statement-end]');
-    const section = stopD?.closest('section');
-    if (!el || !heroD || !stopD || !section || prefersReducedMotion()) return;
+    // The full stop lives inside a paragraph that SplitText re-splits (after fonts load, on resize),
+    // which replaces its nodes. So it is looked up fresh every frame, never held.
+    const stopEl = () => document.querySelector<HTMLElement>('[data-statement-end]');
+    const section = stopEl()?.closest('section');
+    if (!el || !heroD || !section || prefersReducedMotion()) return;
     const html = document.documentElement;
     type Spot = { cx: number; cy: number; h: number; rot: number; lemon: number };
     const at = (r: DOMRect, lemon: number): Spot => ({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, h: r.height, rot: 0, lemon });
-    const spot = (down: boolean, t: number): Spot => {
+    const spot = (down: boolean, t: number): Spot | null => {
       if (!down) return at(heroD.getBoundingClientRect(), 0);
-      const s = at(stopD.getBoundingClientRect(), 1);
+      const r = stopEl()?.getBoundingClientRect();
+      if (!r || r.width < 1) return null; // mid re-split: hold where it is for this frame
+      const s = at(r, 1);
       const ph = (t % 4.5) / 4.5;
       s.rot = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) * 14 : 0;
       return s;
@@ -497,7 +501,9 @@ function thread() {
     const travel = { b: 1 };
     const render = (t: number) => {
       // Go when the end of the paragraph (the landing spot) is on screen, so the whole fall is seen.
-      const want = stopD.getBoundingClientRect().top < innerHeight * 0.86;
+      const sr = stopEl()?.getBoundingClientRect();
+      if (!sr || sr.width < 1) return; // mid re-split: skip this frame
+      const want = sr.top < innerHeight * 0.86;
       if (want !== down) {
         if (down !== null) {
           from = { cx: now.cx, cyPage: now.cy + scrollY, h: now.h, rot: now.rot, lemon: now.lemon };
@@ -506,6 +512,7 @@ function thread() {
         down = want;
       }
       const to = spot(down, t);
+      if (!to) return;
       const b = travel.b;
       if (b >= 1) now = to;
       else {
