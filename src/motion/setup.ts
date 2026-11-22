@@ -45,6 +45,7 @@ function assemble(p: number) {
   const dx = ((innerWidth - r.left) / s - 247 + 40) * k;
   root.querySelector('[data-part="block"]')?.setAttribute('transform', `translate(${lx.toFixed(1)} 0)`);
   root.querySelector('[data-part="drop"]')?.setAttribute('transform', `translate(${dx.toFixed(1)} 0) rotate(${(dx * 0.304).toFixed(1)} 360 188.5)`);
+  root.classList.add('is-placed');
 }
 
 function loader() {

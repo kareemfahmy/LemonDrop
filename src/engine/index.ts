@@ -71,6 +71,7 @@ export async function boot(setup?: () => void) {
   booted = true;
   syncFlags();
   initScroll();
+  resetScroll(); // a reload starts at the top, whatever the browser remembered
   setup?.();
   stopScroll();
   instant = document.documentElement.classList.contains('seen');

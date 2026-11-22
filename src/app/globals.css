@@ -164,6 +164,9 @@ html:not(.js) #loader, html.seen #loader, #loader[hidden] { display: none; }
 .loader__mark { position: relative; width: min(34vw, 46svh * 1.385); will-change: transform; }
 /* The solid mark; the D rolls in from outside the box, so nothing clips it. */
 .loader__svg { width: 100%; height: auto; overflow: visible; color: var(--paper); }
+/* Until the script has placed the letters off screen (its first frame), show none of them, so the
+   first paint never shows them in the middle and then snaps them away. */
+html.motion #loader:not(.is-placed) .loader__svg { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { #loader [data-part] { transform: none; } }
 .loader__foot {
   position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(var(--gutter) + 14px);
