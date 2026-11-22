@@ -465,8 +465,8 @@ function footerField() {
 }
 
 // The drop (home): the D of LEMONDROP falls into the who-we-are paragraph and becomes its full stop.
-// It goes once the end of the paragraph is on screen (the section is about half way into view), and
-// comes back to the name when you scroll back above that. Each move is a timed fall pinned to the page (gravity down, a soft lift up),
+// It goes once the who-we-are section is about a third of the way into the screen, and comes back to
+// the name when you scroll back above that. Until the full stop is on screen it waits at the bottom edge. Each move is a timed fall pinned to the page (gravity down, a soft lift up),
 // so it always travels between the two slots as they scroll, never drifting the wrong way. At either
 // end it sits exactly on its slot; at the full stop it tips forward now and then.
 function thread() {
@@ -486,6 +486,9 @@ function thread() {
       const r = stopEl()?.getBoundingClientRect();
       if (!r || r.width < 1) return null; // mid re-split: hold where it is for this frame
       const s = at(r, 1);
+      // Until the full stop has scrolled onto the screen, the drop waits just inside the bottom edge,
+      // right above where it will come up, then rides it into place. So the fall is always seen.
+      s.cy = Math.min(s.cy, innerHeight - s.h * 0.7 - 18);
       const ph = (t % 4.5) / 4.5;
       s.rot = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) * 14 : 0;
       return s;
@@ -503,11 +506,13 @@ function thread() {
       // Go when the end of the paragraph (the landing spot) is on screen, so the whole fall is seen.
       const sr = stopEl()?.getBoundingClientRect();
       if (!sr || sr.width < 1) return; // mid re-split: skip this frame
-      const want = sr.top < innerHeight * 0.86;
+      // Go once the who-we-are section is about a third of the way into the screen (the hero still
+      // clearly visible above it); come back when you scroll above that.
+      const want = section.getBoundingClientRect().top < innerHeight * 0.68;
       if (want !== down) {
         if (down !== null) {
           from = { cx: now.cx, cyPage: now.cy + scrollY, h: now.h, rot: now.rot, lemon: now.lemon };
-          gsap.fromTo(travel, { b: 0 }, { b: 1, duration: want ? 1.05 : 0.85, ease: 'none', overwrite: true });
+          gsap.fromTo(travel, { b: 0 }, { b: 1, duration: want ? 0.95 : 0.85, ease: 'none', overwrite: true });
         }
         down = want;
       }
