@@ -492,8 +492,6 @@ html:not(.js) .hero__toggle { display: none; }
 /* Interlude 2, the rule: a measured line between two sections, like the dimensions on the mark. */
 .rule { padding: 0 var(--gutter); }
 .rule__track { position: relative; --drop: clamp(1.9rem, 3.1vw, 3.4rem); height: calc(var(--drop) + 0.5rem); }
-/* On home the services drop travels down into the line and rolls along it; the line's own drop steps aside. */
-.rule.is-driven .rule__drop { visibility: hidden; }
 .rule__track::before, .rule__track::after { content: ''; position: absolute; bottom: -0.4rem; width: 1px; height: 0.8rem; background: var(--fg); }
 .rule__track::before { left: 0; }
 .rule__track::after { right: 0; }
@@ -514,8 +512,6 @@ html:not(.js) .hero__toggle { display: none; }
 .work__title { font-size: var(--t-xl); }
 .work__count { font-size: var(--t-s); color: var(--muted); }
 .work__more { padding: calc(var(--u) * 4) var(--gutter) 0; }
-/* The full stop of "Selected work": where the drop rests after the separator. */
-.work__stop { display: inline-block; width: 0.42em; height: 0.74em; margin-left: 0.12em; vertical-align: 0; }
 
 /* Plates: one portrait visual per project, hung at different heights */
 .plates {
@@ -592,7 +588,7 @@ html:not(.js) .hero__toggle { display: none; }
 .cap.is-on .cap__go, .cap:focus-visible .cap__go { opacity: 1; translate: 0 0; }
 .cap:focus-visible { outline-offset: -4px; }
 .cap:focus-visible .cap__name { color: var(--fg) !important; }
-.caps__more { padding: calc(var(--u) * 3) var(--gutter) 0; text-align: right; } /* clear of the drop's path down the left */
+.caps__more { padding: calc(var(--u) * 3) var(--gutter) 0; }
 
 /* ==========================================================================
    Footer finale
@@ -879,7 +875,4 @@ html:not(.js) .hero__toggle { display: none; }
 }
 html.thread-on .thread { visibility: visible; }
 html.thread-on .hero__title .wm__g--d .wm__shape,
-html.thread-on [data-statement-end],
-html.thread-past [data-caps-drop] { visibility: hidden; }
-/* While the services own the drop, the travelling one steps aside. */
-html.thread-caps .thread { visibility: hidden; }
+html.thread-on [data-statement-end] { visibility: hidden; }

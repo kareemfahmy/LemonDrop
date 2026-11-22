@@ -330,3 +330,7 @@ Loader: the letters are solid paper from the start (no see-through, no fill), st
 ### Thread, third pass (current)
 
 Three owners, one after the other. 1) The travelling drop is the hero D; when the who-we-are section is 45% up the screen it falls into the paragraph as its full stop. 2) The services' own drop is already in the list (the travelling one is hidden meanwhile); it marks the row being read, falls and bounces onto the separator, and rolls to its end over a third of a screen of scroll, while the line is still on screen. 3) The travelling drop takes over exactly where the roll ends, falls off the end to become the full stop of "Selected work", and when the footer opens falls into the D of the closing name. Falls are timed and pinned to the page, so a drop only ever moves down the page toward its slot (measured: zero upward moves over a full scroll). The project pointing and the floating stop are removed.
+
+### Thread, reset (current)
+
+Built one step at a time, at the client's request. For now the travelling drop does one thing: it is the hero D, and once the end of the who-we-are paragraph is on screen it falls (1.05 s, accelerating, pinned to the page) into the paragraph as its full stop, tipping now and then; scroll back above that point and it lifts back into the name (0.85 s). The services drop and the separator run their own animations again, as before the hand-overs; the footer D is static.

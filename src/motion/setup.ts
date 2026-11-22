@@ -295,7 +295,7 @@ function interludes() {
     const line = rule?.querySelector<HTMLElement>('[data-rule-line]');
     const drop = rule?.querySelector<HTMLElement>('[data-rule-drop]');
     const lane = rule?.querySelector<HTMLElement>('[data-rule-track]');
-    if (rule && line && drop && lane && !document.querySelector('[data-caps]')) {
+    if (rule && line && drop && lane) {
       const travel = () => lane.clientWidth - drop.offsetWidth - drop.offsetLeft * 2;
       const turns = () => Math.max(1, Math.round(travel() / (Math.PI * drop.offsetHeight)));
       gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: rule, start: 'top 92%', end: 'top 30%', scrub: 0.5, invalidateOnRefresh: true } })
@@ -321,12 +321,10 @@ function bigTitle() {
   });
 }
 
-// Service rows and the separator: one drop, one journey. While the reading line (the middle of the
-// screen) is among the services, the drop rolls to the row it is on, one full turn per row, and that
-// row comes forward. Past the last service it keeps going: it drops down the left edge with the
-// reading line until it lands on the separator, then rolls along it to the far end, drawing the line
-// behind it. Scroll is the only input. One driver: a target from the scroll, an eased position, and
-// the line and the turn derived from the eased position, so every part stays in step.
+// Service rows: the drop marks your place. It rolls down the list to the row at the middle of the
+// screen as you scroll, and that row comes forward. Scroll is the only input: a pointer passing
+// over the list while you scroll changes nothing. One driver: a target position, an eased
+// position, and the roll derived from the distance travelled.
 function services() {
   onPage(() => {
     const wrap = document.querySelector<HTMLElement>('[data-caps]');
@@ -334,104 +332,41 @@ function services() {
     if (!wrap || !drop || prefersReducedMotion()) return;
     const rows = [...wrap.querySelectorAll<HTMLElement>('.cap')];
     if (!rows.length) return;
-    const rule = document.querySelector<HTMLElement>('[data-rule]');
-    const lane = rule?.querySelector<HTMLElement>('[data-rule-track]');
-    const line = rule?.querySelector<HTMLElement>('[data-rule-line]');
     wrap.classList.add('is-driven');
-    rule?.classList.add('is-driven');
-    // Geometry, in px relative to the rows box (the drop's own coordinate space).
     let top = 0;
     let centres: number[] = [];
-    let land = { y: 0, x: 0, travel: 0, laneW: 0, roll: 1 };
     const measure = () => {
-      const w = wrap.getBoundingClientRect();
-      top = w.top + scrollY;
-      centres = rows.map((r) => { const b = r.getBoundingClientRect(); return b.top - w.top + b.height / 2; });
-      if (lane) {
-        const l = lane.getBoundingClientRect();
-        const dh = drop.offsetHeight, dw = drop.offsetWidth;
-        land = {
-          y: l.bottom - w.top - 8 - dh / 2, // resting on the line, as the separator's own drop did
-          x: l.left - w.left + 8 - drop.offsetLeft,
-          travel: l.width - dw - 16,
-          laneW: l.width,
-          roll: innerHeight * 0.32, // scroll spent rolling along the line (it ends while the line is on screen)
-        };
-      }
+      top = wrap.getBoundingClientRect().top + scrollY;
+      centres = rows.map((r) => { const b = r.getBoundingClientRect(); return b.top + scrollY - top + b.height / 2; });
     };
     measure();
-    const last = () => centres[centres.length - 1];
-    const turnsAt = (at: number) => {
+    let active = -1;
+    let y = centres[0];
+    let visible = false;
+    const setY = gsap.quickSetter(drop, 'y', 'px');
+    const setR = gsap.quickSetter(drop, 'rotation', 'deg');
+    gsap.set(drop, { yPercent: -50 });
+    // Position as a row count (2.5 = halfway between the third and fourth rows).
+    const turns = (at: number) => {
       for (let i = 0; i < centres.length - 1; i++) {
         if (at <= centres[i + 1]) return i + (at - centres[i]) / (centres[i + 1] - centres[i]);
       }
       return centres.length - 1;
     };
-    const nearest = (at: number) => centres.reduce((best, c, i) => (Math.abs(c - at) < Math.abs(centres[best] - at) ? i : best), 0);
-    // Below the services the drop does not drift with the scroll: once the reading line passes the
-    // last row it falls, accelerating, and bounces to rest on the separator (a timed drop, reversed if
-    // you scroll back up). From there the scroll rolls it along the line to the far end, drawing the
-    // line behind it. The end of the roll is published on the marker for the thread.
-    const bounce = gsap.parseEase('bounce.out');
-    const slide = gsap.parseEase('power2.out');
-    const fall = { f: 0 };
-    let landed = false;
-    const gap = () => (centres.length > 1 ? centres[1] - centres[0] : 80);
-    const edge = () => last() + gap() * 0.5;
-    const pos = { x: 0, y: centres[0] };
-    let active = -1;
-    let visible = false;
-    const setX = gsap.quickSetter(drop, 'x', 'px');
-    const setY = gsap.quickSetter(drop, 'y', 'px');
-    const setR = gsap.quickSetter(drop, 'rotation', 'deg');
-    gsap.set(drop, { yPercent: -50 });
-    if (line) gsap.set(line, { scaleX: 0 });
-    const base = () => (centres.length - 1) * 360;
+    const nearest = (line: number) => centres.reduce((best, c, i) => (Math.abs(c - line) < Math.abs(centres[best] - line) ? i : best), 0);
     const draw = (instant = false) => {
-      const s = scrollY + innerHeight * 0.5 - top;
-      if (lane && !landed && s > edge()) { landed = true; gsap.to(fall, { f: 1, duration: 0.85, ease: 'none', overwrite: true }); }
-      if (lane && landed && s <= edge()) { landed = false; gsap.to(fall, { f: 0, duration: 0.5, ease: 'none', overwrite: true }); }
-      let tx: number, ty: number, rot: number, row = -1;
-      const r = lane ? Math.min(1, Math.max(0, (s - edge()) / land.roll)) : 0;
-      if (!lane || fall.f === 0) {
-        row = nearest(Math.min(s, last()));
-        tx = 0; ty = centres[row];
-        const k = instant ? 1 : 1 - Math.pow(0.88, gsap.ticker.deltaRatio());
-        pos.x += (tx - pos.x) * k; pos.y += (ty - pos.y) * k;
-        rot = turnsAt(Math.min(pos.y, last())) * 360;
-      } else if (fall.f < 1) {
-        // the fall: straight down from the last row onto the line's start, with a bounce
-        pos.x = land.x * slide(fall.f);
-        pos.y = last() + (land.y - last()) * bounce(fall.f);
-        rot = base();
-      } else {
-        tx = land.x + land.travel * r; ty = land.y;
-        const k = instant ? 1 : 1 - Math.pow(0.86, gsap.ticker.deltaRatio());
-        pos.x += (tx - pos.x) * k; pos.y = ty;
-        const rr = (pos.x - land.x) / land.travel;
-        rot = base() + rr * Math.max(1, Math.round(land.travel / (Math.PI * drop.offsetHeight))) * 360;
-      }
-      setX(pos.x); setY(pos.y); setR(rot);
-      if (line) line.style.transform = `scaleX(${lane && fall.f >= 1 ? Math.min(1, (pos.x - land.x + drop.offsetWidth + 8) / land.laneW).toFixed(4) : 0})`;
-      // Published for the thread: rolled to the end, and the scroll position where that happens.
-      const done = lane && fall.f >= 1 && r >= 1 && pos.x >= land.x + land.travel * 0.97;
-      drop.dataset.done = done ? '1' : '0';
-      drop.dataset.doneAt = String(Math.round(top + edge() + land.roll - innerHeight * 0.5));
-      if (row !== active) { active = row; rows.forEach((el, i) => el.classList.toggle('is-on', i === active)); }
+      const target = nearest(scrollY + innerHeight * 0.5 - top);
+      const to = centres[target];
+      y = instant ? to : y + (to - y) * (1 - Math.pow(0.88, gsap.ticker.deltaRatio()));
+      setY(y);
+      setR(turns(y) * 360); // one full turn per row, so it always comes to rest upright
+      if (target !== active) { active = target; rows.forEach((r, i) => r.classList.toggle('is-on', i === active)); }
     };
     draw(true);
     const tick = () => { if (visible) draw(); };
     gsap.ticker.add(tick);
-    const st = ScrollTrigger.create({
-      trigger: wrap, start: 'top bottom', endTrigger: rule ?? wrap, end: 'bottom top',
-      onRefresh: () => { measure(); draw(true); }, onToggle: (self) => { visible = self.isActive; },
-    });
-    return () => {
-      gsap.ticker.remove(tick); st.kill();
-      wrap.classList.remove('is-driven'); rule?.classList.remove('is-driven');
-      rows.forEach((r) => r.classList.remove('is-on'));
-      if (line) line.style.transform = '';
-    };
+    const st = ScrollTrigger.create({ trigger: wrap, start: 'top bottom', end: 'bottom top', onRefresh: () => { measure(); draw(true); }, onToggle: (self) => { visible = self.isActive; } });
+    return () => { gsap.ticker.remove(tick); st.kill(); wrap.classList.remove('is-driven'); rows.forEach((r) => r.classList.remove('is-on')); };
   });
 }
 
@@ -529,69 +464,52 @@ function footerField() {
   });
 }
 
-// The thread (home). The drop has three owners, one after the other:
-//   1. hero to who we are: it is the D of the name; when the who-we-are section has come half way up
-//      the screen it falls into the paragraph and becomes its full stop (tipping now and then).
-//   2. the services: their own drop is already in the list; it marks the row being read, falls onto
-//      the separator and rolls along it (services()). The travelling drop is hidden meanwhile.
-//   3. after the separator: the travelling drop takes over exactly where the roll ended, falls off the
-//      end of the line to become the full stop of "Selected work", and when the footer opens, falls
-//      into the D of the closing name.
-// Falls are timed and measured against the page, not the screen: a drop always moves down the page
-// toward its slot (with the page scrolling under it), never back up it. At a stop it sits exactly on
-// its slot. One element, one clock.
+// The drop (home): the D of LEMONDROP falls into the who-we-are paragraph and becomes its full stop.
+// It goes once the end of the paragraph is on screen (the section is about half way into view), and
+// comes back to the name when you scroll back above that. Each move is a timed fall pinned to the page (gravity down, a soft lift up),
+// so it always travels between the two slots as they scroll, never drifting the wrong way. At either
+// end it sits exactly on its slot; at the full stop it tips forward now and then.
 function thread() {
   onPage(({ intro, instant }) => {
     const el = document.querySelector<HTMLElement>('[data-thread]');
     const heroD = document.querySelector<SVGElement>('.hero__title .wm__g--d .wm__shape');
-    if (!el || !heroD || prefersReducedMotion()) return;
-    const html = document.documentElement;
-    const main = document.getElementById('main')!;
     const stopD = document.querySelector<HTMLElement>('[data-statement-end]');
-    const marker = document.querySelector<HTMLElement>('[data-caps-drop]');
-    const rest = document.querySelector<HTMLElement>('[data-rest]');
-    const footD = document.querySelector<SVGElement>('.footer__word .wm__g--d .wm__shape');
+    const section = stopD?.closest('section');
+    if (!el || !heroD || !stopD || !section || prefersReducedMotion()) return;
+    const html = document.documentElement;
     type Spot = { cx: number; cy: number; h: number; rot: number; lemon: number };
-    type Stop = { key: string; spot: (t: number) => Spot; page: boolean };
-    const centre = (r: DOMRect, h = r.height, rot = 0, lemon = 1): Spot => ({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, h, rot, lemon });
-    const pick = (): Stop => {
-      const vh = innerHeight;
-      if (footD && main.getBoundingClientRect().bottom < vh * 0.6) return { key: 'foot', page: false, spot: () => centre(footD.getBoundingClientRect()) };
-      if (marker?.dataset.done === '1') {
-        const past = scrollY - Number(marker.dataset.doneAt || 0);
-        if (rest && past > vh * 0.04) return { key: 'rest', page: true, spot: () => centre(rest.getBoundingClientRect()) };
-        return { key: 'end', page: true, spot: () => centre(marker.getBoundingClientRect(), marker.offsetHeight, Number(gsap.getProperty(marker, 'rotation'))) };
-      }
-      const sec = stopD?.closest('section');
-      if (stopD && sec && sec.getBoundingClientRect().top < vh * 0.45) {
-        return { key: 'stop', page: true, spot: (t) => { const s = centre(stopD.getBoundingClientRect()); const ph = (t % 4.5) / 4.5; s.rot = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) * 14 : 0; return s; } };
-      }
-      return { key: 'hero', page: true, spot: () => centre(heroD.getBoundingClientRect(), heroD.getBoundingClientRect().height, 0, 0) };
+    const at = (r: DOMRect, lemon: number): Spot => ({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, h: r.height, rot: 0, lemon });
+    const spot = (down: boolean, t: number): Spot => {
+      if (!down) return at(heroD.getBoundingClientRect(), 0);
+      const s = at(stopD.getBoundingClientRect(), 1);
+      const ph = (t % 4.5) / 4.5;
+      s.rot = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) * 14 : 0;
+      return s;
     };
     const paper = [239, 239, 236], lemon = [255, 216, 41];
-    const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-    const fallY = gsap.parseEase('power2.in');
-    const easeX = gsap.parseEase('power1.inOut');
-    let stop: Stop | null = null;
-    let from = { cx: 0, cyPage: 0, h: 0, rot: 0, lemon: 0 }; // where the fall began, pinned to the page
+    const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+    const fall = gsap.parseEase('power2.in');
+    const lift = gsap.parseEase('power2.inOut');
+    const side = gsap.parseEase('power1.inOut');
+    let down: boolean | null = null;
+    let from = { cx: 0, cyPage: 0, h: 0, rot: 0, lemon: 0 };
     let now: Spot = { cx: 0, cy: 0, h: 0, rot: 0, lemon: 0 };
     const travel = { b: 1 };
-    // Hand-overs between the travelling drop and the services' own drop are instant: same spot.
-    const instantPair = (a: string, b: string) => (a === 'stop' && b === 'end') || (a === 'end' && b === 'stop');
     const render = (t: number) => {
-      const next = pick();
-      if (!stop || next.key !== stop.key) {
-        if (stop && !instantPair(stop.key, next.key)) {
+      // Go when the end of the paragraph (the landing spot) is on screen, so the whole fall is seen.
+      const want = stopD.getBoundingClientRect().top < innerHeight * 0.86;
+      if (want !== down) {
+        if (down !== null) {
           from = { cx: now.cx, cyPage: now.cy + scrollY, h: now.h, rot: now.rot, lemon: now.lemon };
-          gsap.fromTo(travel, { b: 0 }, { b: 1, duration: 0.75, ease: 'none', overwrite: true });
-        } else { gsap.killTweensOf(travel); travel.b = 1; }
-        stop = next;
+          gsap.fromTo(travel, { b: 0 }, { b: 1, duration: want ? 1.05 : 0.85, ease: 'none', overwrite: true });
+        }
+        down = want;
       }
-      const to = stop.spot(t);
+      const to = spot(down, t);
       const b = travel.b;
       if (b >= 1) now = to;
       else {
-        const ey = fallY(b), ex = easeX(b);
+        const ey = down ? fall(b) : lift(b), ex = side(b);
         now = { cx: mix(from.cx, to.cx, ex), cy: mix(from.cyPage - scrollY, to.cy, ey), h: mix(from.h, to.h, ex), rot: mix(from.rot, to.rot, ex), lemon: mix(from.lemon, to.lemon, ex) };
       }
       const sc = now.h / 100;
@@ -599,21 +517,15 @@ function thread() {
       const c = paper.map((v, i) => Math.round(mix(v, lemon[i], now.lemon)));
       el.style.backgroundColor = `rgb(${c.join(' ')})`;
       el.style.boxShadow = `inset 0 0 0 ${(1.5 / Math.max(sc, 0.2)).toFixed(2)}px rgb(17 17 16 / ${(0.85 * now.lemon).toFixed(2)})`;
-      // While the services own the drop (the thread is parked at the full stop, off screen), hide it;
-      // once it has taken over again, the services' drop steps aside.
-      const caps = stop.key === 'stop' && !!marker && !!stopD && stopD.getBoundingClientRect().bottom < 0;
-      html.classList.toggle('thread-caps', caps);
-      html.classList.toggle('thread-past', ['end', 'rest', 'foot'].includes(stop.key));
     };
     let on = false;
-    const tick = (t: number) => { if (on) render(t); };
+    // Only while the hero or the who-we-are section is on screen.
+    const near = () => section.getBoundingClientRect().bottom > -innerHeight * 0.2;
+    const tick = (t: number) => { if (on && near()) render(t); };
     const enable = () => { if (on) return; on = true; render(gsap.ticker.time); html.classList.add('thread-on'); };
     gsap.ticker.add(tick);
     // It takes over the name's D once the name has risen into place.
     if (instant) gsap.delayedCall(2.6, enable); else intro.add(enable, 1.7);
-    return () => {
-      gsap.ticker.remove(tick);
-      html.classList.remove('thread-on', 'thread-caps', 'thread-past');
-    };
+    return () => { gsap.ticker.remove(tick); html.classList.remove('thread-on'); };
   });
 }
