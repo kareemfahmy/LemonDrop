@@ -480,6 +480,7 @@ function thread() {
     const section = stopEl()?.closest('section');
     if (!el || !heroD || !section || prefersReducedMotion()) return;
     const html = document.documentElement;
+    const parent = (el.offsetParent as HTMLElement) ?? document.body;
     type Spot = { cx: number; cy: number; h: number; rot: number; lemon: number };
     const at = (r: DOMRect, lemon: number): Spot => ({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, h: r.height, rot: 0, lemon });
     const spot = (down: boolean, t: number): Spot | null => {
@@ -526,7 +527,10 @@ function thread() {
         now = { cx: mix(from.cx, to.cx, ex), cy: mix(from.cyPage - scrollY, to.cy, ey), h: mix(from.h, to.h, ex), rot: mix(from.rot, to.rot, ex), lemon: mix(from.lemon, to.lemon, ex) };
       }
       const sc = now.h / 100;
-      gsap.set(el, { x: now.cx - 36.4, y: now.cy - 50, scale: sc, rotation: now.rot, transformOrigin: '50% 50%' });
+      // Placed in page coordinates (relative to its container), so between frames it scrolls with the
+      // content like any other element and can never trail behind a fast scroll.
+      const pr = parent.getBoundingClientRect();
+      gsap.set(el, { x: now.cx - pr.left - 36.4, y: now.cy - pr.top - 50, scale: sc, rotation: now.rot, transformOrigin: '50% 50%' });
       const c = paper.map((v, i) => Math.round(mix(v, lemon[i], now.lemon)));
       el.style.backgroundColor = `rgb(${c.join(' ')})`;
       el.style.boxShadow = `inset 0 0 0 ${(1.5 / Math.max(sc, 0.2)).toFixed(2)}px rgb(17 17 16 / ${(0.85 * now.lemon).toFixed(2)})`;
