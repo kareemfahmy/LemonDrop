@@ -317,3 +317,12 @@ The drop that marks your place in What we make is the same drop that runs the se
 One drop travels the home page from the hero to the footer, and it has a job at every stop (setup.ts, thread):
 hero, it is the D of LEMONDROP (in paper, like the letters); who we are, the full stop of the paragraph, tipping now and then; between them and the services, it waits at the left edge in the middle of the screen while the What we make title passes; services, it marks the row being read, then falls to the separator and rolls along it drawing the line; work, it points at each project in turn, beside its name (the caption comes forward); footer, it fills the D of the closing LEMONDROP in lemon.
 The stop comes from the scroll. A change of stop starts a 0.95 s travel (power2.inOut) from where the drop is to the new stop's live position, turning once and changing colour; once there it sits exactly on its slot and moves with the page. The drops it stands in for stay in the layout as invisible slots. It takes over the hero D once the name has risen. Home only; off under reduced motion, where the original drops show.
+
+### Thread revision
+
+- Hero to who we are: the D leaves the name as soon as the who-we-are headline is on screen (was: only once the full stop reached the lower screen), so the move is seen.
+- The floating stop between who we are and the services is removed: the D rides away with the full stop, then drops into the services list when it reaches the middle of the screen.
+- Services to separator: no longer a drift with the scroll. Past the last row the D falls (timed, accelerating, bounce.out) onto the start of the line, turning once; scrolling back up lifts it back. The roll along the line stays scroll-driven.
+- Separator to work: the D only leaves the line once it has rolled to the end (the services driver publishes this), then falls off the end onto the right-hand project and points at each in turn, right to left. Falls use an accelerating ease with a bounce; other moves glide.
+
+Loader: the letters are solid paper from the start (no see-through, no fill), still travelling in from opposite edges. The hero name rises at once as the loader mark lands in the logo (it waited 1.25 s before).

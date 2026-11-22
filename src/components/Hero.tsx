@@ -42,7 +42,7 @@ export function Hero() {
       <div className="hero__veil" data-hero-veil aria-hidden="true" />
 
       <div className="hero__body" data-hero-body>
-        <p className="hero__intro" data-reveal="up" data-intro data-delay="1.7">{hero.intro}</p>
+        <p className="hero__intro" data-reveal="up" data-intro data-delay="0.35">{hero.intro}</p>
         {/* The wordmark: the L and the D are the mark's own solid shapes (the L's stem and foot joined
             into one piece); the letters between them are the display face used by the section headlines.
             Screen readers get the plain name. Each glyph rises in its own mask (setup.ts, titles). */}
@@ -61,7 +61,7 @@ export function Hero() {
         </h1>
       </div>
 
-      <div className="hero__foot" data-reveal="fade" data-intro data-delay="1.9">
+      <div className="hero__foot" data-reveal="fade" data-intro data-delay="0.55">
         <ul className="hero__meta">
           {hero.meta.map((m) => <li key={m}>{m}</li>)}
         </ul>

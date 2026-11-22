@@ -31,29 +31,20 @@ export function setupMotion() {
 // with paper as fonts and assets load. The counter
 // hook receives the real progress, so it also drives the assembly. Exit: the assembled mark flies to
 // the header logo and becomes it, while the ink ground clears to show the page underneath.
-// The assembly, p from 0 to 100. The two letters start off screen on opposite sides and travel in to
-// meet: the L slides in from the left edge on one axis, the D rolls in from the right edge (turning
-// as a wheel of its own radius would), and they lock together in the middle (0 to 48). They travel
-// as cut-outs in the ink (the page shows through), then fill with paper from the bottom up (40 to 100).
+// The assembly, p from 0 to 100. Both letters are solid paper from the start. They begin off screen
+// on opposite sides and travel in to meet: the L slides in from the left edge on one axis, the D rolls
+// in from the right edge (turning as a wheel of its own radius would), and they lock in the middle.
 function assemble(p: number) {
   const root = document.getElementById('loader');
   const box = root?.querySelector<HTMLElement>('.loader__mark');
   if (!root || !box) return;
-  root.classList.toggle('has-footage', !!document.querySelector('[data-hero-video]'));
   const r = box.getBoundingClientRect();
   const s = r.width / 522; // screen px per mark unit
-  const k = 1 - smooth(0, 48, p); // 1 = off screen, 0 = locked
-  const lx = -((r.left + 229 * s) / s + 40) * k; // the L's right edge starts past the left of the screen
-  const dx = ((innerWidth - r.left) / s - 247 + 40) * k; // the D's left edge starts past the right
-  const lt = `translate(${lx.toFixed(1)} 0)`;
-  const dt = `translate(${dx.toFixed(1)} 0) rotate(${(dx * 0.304).toFixed(1)} 360 188.5)`;
-  root.querySelector('[data-part="block"]')?.setAttribute('transform', lt);
-  root.querySelector('[data-cut="block"]')?.setAttribute('transform', lt);
-  root.querySelector('[data-part="drop"]')?.setAttribute('transform', dt);
-  root.querySelector('[data-cut="drop"]')?.setAttribute('transform', dt);
-  root.querySelector('[data-loader-cut]')?.setAttribute('transform', `translate(${r.left.toFixed(1)} ${r.top.toFixed(1)}) scale(${s.toFixed(4)})`);
-  const y = ((1 - smooth(40, 100, p)) * 100).toFixed(2);
-  root.querySelector<SVGElement>('.loader__svg')!.style.clipPath = `polygon(-1000% ${y}%, 1000% ${y}%, 1000% 100%, -1000% 100%)`;
+  const k = 1 - smooth(0, 70, p); // 1 = off screen, 0 = locked
+  const lx = -((r.left + 229 * s) / s + 40) * k;
+  const dx = ((innerWidth - r.left) / s - 247 + 40) * k;
+  root.querySelector('[data-part="block"]')?.setAttribute('transform', `translate(${lx.toFixed(1)} 0)`);
+  root.querySelector('[data-part="drop"]')?.setAttribute('transform', `translate(${dx.toFixed(1)} 0) rotate(${(dx * 0.304).toFixed(1)} 360 188.5)`);
 }
 
 function loader() {
@@ -130,7 +121,7 @@ function hero() {
         // First load: the footage plays behind the loader and shows through its cut-out mark.
         gsap.set(media, { scale: 1.08 });
         intro.add(gsap.to(media, { scale: 1, duration: 2.4, ease: ease.out }), 0);
-      } else if (win && !instant) intro.add(windowOpen(win, media), 0);
+      } else if (win && !instant) { root.dataset.introAt = 'window'; intro.add(windowOpen(win, media), 0); }
       else if (win) windowOpen(win, media); // phones skip the loader: the window opens on first paint
       else if (!instant) {
         gsap.set(media, { autoAlpha: 0, scale: 1.06 });
@@ -248,7 +239,10 @@ function titles() {
       if (el.dataset.title === 'wordmark') {
         const glyphs = el.querySelectorAll('.wm__g');
         gsap.set(glyphs, { yPercent: 115 });
-        intro.add(gsap.to(glyphs, { yPercent: 0, duration: 1.5, stagger: 0.06, ease: ease.out }), el.closest('[data-hero]') ? 1.25 : 0);
+        // After the loader it rises at once, with the mark landing in the logo; behind the hero window
+        // (arriving from another page, phones) it waits for the window to open.
+        const late = el.closest<HTMLElement>('[data-hero]')?.dataset.introAt === 'window';
+        intro.add(gsap.to(glyphs, { yPercent: 0, duration: 1.3, stagger: 0.05, ease: ease.out }), late ? 1.25 : 0);
         return;
       }
       // data-title="chars" (the hero): letter by letter, slower, so it reads as the first moment.
@@ -374,16 +368,16 @@ function services() {
       return centres.length - 1;
     };
     const nearest = (at: number) => centres.reduce((best, c, i) => (Math.abs(c - at) < Math.abs(centres[best] - at) ? i : best), 0);
-    // Where the drop should be for a reading line at `s`.
-    const target = (s: number) => {
-      if (!lane || s <= last()) return { x: 0, y: centres[nearest(s)], row: nearest(s) };
-      if (s < land.y) { // falling: follows the reading line, easing over to the line's start
-        const f = (s - last()) / (land.y - last());
-        return { x: land.x * f * f, y: s, row: f < 0.25 ? rows.length - 1 : -1 };
-      }
-      const r = Math.min(1, (s - land.y) / land.roll);
-      return { x: land.x + land.travel * r, y: land.y, row: -1 };
-    };
+    // Below the services the drop does not drift with the scroll: once the reading line passes the
+    // last row it falls, accelerating, and bounces to rest on the separator (a timed drop, reversed if
+    // you scroll back up). From there the scroll rolls it along the line to the far end, drawing the
+    // line behind it. The end of the roll is published on the marker for the thread.
+    const bounce = gsap.parseEase('bounce.out');
+    const slide = gsap.parseEase('power2.out');
+    const fall = { f: 0 };
+    let landed = false;
+    const gap = () => (centres.length > 1 ? centres[1] - centres[0] : 80);
+    const edge = () => last() + gap() * 0.5;
     const pos = { x: 0, y: centres[0] };
     let active = -1;
     let visible = false;
@@ -392,23 +386,38 @@ function services() {
     const setR = gsap.quickSetter(drop, 'rotation', 'deg');
     gsap.set(drop, { yPercent: -50 });
     if (line) gsap.set(line, { scaleX: 0 });
+    const base = () => (centres.length - 1) * 360;
     const draw = (instant = false) => {
-      const t = target(scrollY + innerHeight * 0.5 - top);
-      const k = instant ? 1 : 1 - Math.pow(0.88, gsap.ticker.deltaRatio());
-      pos.x += (t.x - pos.x) * k;
-      pos.y += (t.y - pos.y) * k;
-      setX(pos.x); setY(pos.y);
-      // Turning: one full turn per row among the services, upright while falling, then rolling along
-      // the line a whole number of turns so it arrives upright.
-      const base = (centres.length - 1) * 360;
-      let rot = turnsAt(Math.min(pos.y, last())) * 360;
-      if (lane && pos.x > land.x + 0.5) {
-        const r = (pos.x - land.x) / land.travel;
-        rot = base + r * Math.max(1, Math.round(land.travel / (Math.PI * drop.offsetHeight))) * 360;
+      const s = scrollY + innerHeight * 0.5 - top;
+      if (lane && !landed && s > edge()) { landed = true; gsap.to(fall, { f: 1, duration: 0.85, ease: 'none', overwrite: true }); }
+      if (lane && landed && s <= edge()) { landed = false; gsap.to(fall, { f: 0, duration: 0.5, ease: 'none', overwrite: true }); }
+      let tx: number, ty: number, rot: number, row = -1;
+      const r = lane ? Math.min(1, Math.max(0, (s - edge()) / land.roll)) : 0;
+      if (!lane || fall.f === 0) {
+        row = nearest(Math.min(s, last()));
+        tx = 0; ty = centres[row];
+        const k = instant ? 1 : 1 - Math.pow(0.88, gsap.ticker.deltaRatio());
+        pos.x += (tx - pos.x) * k; pos.y += (ty - pos.y) * k;
+        rot = turnsAt(Math.min(pos.y, last())) * 360;
+      } else if (fall.f < 1) {
+        // the fall: straight from the last row onto the line's start, with a bounce, turning once
+        pos.x = land.x * slide(fall.f);
+        pos.y = last() + (land.y - last()) * bounce(fall.f);
+        rot = base() + fall.f * 360;
+      } else {
+        tx = land.x + land.travel * r; ty = land.y;
+        const k = instant ? 1 : 1 - Math.pow(0.86, gsap.ticker.deltaRatio());
+        pos.x += (tx - pos.x) * k; pos.y = ty;
+        const rr = (pos.x - land.x) / land.travel;
+        rot = base() + 360 + rr * Math.max(1, Math.round(land.travel / (Math.PI * drop.offsetHeight))) * 360;
       }
-      setR(rot);
-      if (line) line.style.transform = `scaleX(${lane && pos.x > land.x ? Math.min(1, (pos.x - land.x + drop.offsetWidth + 8) / land.laneW).toFixed(4) : 0})`;
-      if (t.row !== active) { active = t.row; rows.forEach((r, i) => r.classList.toggle('is-on', i === active)); }
+      setX(pos.x); setY(pos.y); setR(rot);
+      if (line) line.style.transform = `scaleX(${lane && fall.f >= 1 ? Math.min(1, (pos.x - land.x + drop.offsetWidth + 8) / land.laneW).toFixed(4) : 0})`;
+      // Published for the thread: rolled to the end, and the scroll position where that happens.
+      const done = lane && fall.f >= 1 && pos.x >= land.x + land.travel - 2;
+      drop.dataset.done = done ? '1' : '0';
+      drop.dataset.doneAt = String(Math.round(top + edge() + land.roll - innerHeight * 0.5));
+      if (row !== active) { active = row; rows.forEach((el, i) => el.classList.toggle('is-on', i === active)); }
     };
     draw(true);
     const tick = () => { if (visible) draw(); };
@@ -547,26 +556,25 @@ function thread() {
     type Spot = { cx: number; cy: number; h: number; rot: number; lemon: number };
     type Stop = { key: string; spot: (t: number) => Spot };
     const centre = (r: DOMRect, h = r.height, rot = 0, lemon = 1): Spot => ({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, h, rot, lemon });
+    const title = document.getElementById('statement-title');
     const pick = (): Stop => {
       const vh = innerHeight;
       if (footD && main.getBoundingClientRect().bottom < vh * 0.6) return { key: 'foot', spot: () => centre(footD.getBoundingClientRect()) };
-      if (platesBox && plates.length) {
-        const r = platesBox.getBoundingClientRect();
-        if (r.top < vh * 0.62) {
-          const p = Math.min(0.999, Math.max(0, (vh * 0.62 - r.top) / Math.max(1, r.height)));
-          const i = Math.floor(p * plates.length);
-          const m = plates[i].querySelector<HTMLElement>('[data-plate-mark]')!;
-          return { key: `plate${i}`, spot: () => centre(m.getBoundingClientRect()) };
-        }
+      // Work: only once the drop has rolled to the end of the separator. It falls off the end of the
+      // line onto the nearest project (the right-hand one) and then points at each in turn, right to left.
+      if (platesBox && plates.length && marker?.dataset.done === '1') {
+        const n = plates.length;
+        // a screen's height of scroll to visit all of them, starting from where the roll ended
+        const p = Math.min(0.999, Math.max(0, (scrollY - Number(marker.dataset.doneAt || 0) - vh * 0.05) / (vh * 0.62)));
+        const i = n - 1 - Math.floor(p * n);
+        const m = plates[i].querySelector<HTMLElement>('[data-plate-mark]')!;
+        return { key: `plate${i}`, spot: () => centre(m.getBoundingClientRect()) };
       }
-      if (rows && marker) {
-        const rt = rows.getBoundingClientRect().top;
-        if (rt < vh * 0.55) return { key: 'caps', spot: () => centre(marker.getBoundingClientRect(), marker.offsetHeight, Number(gsap.getProperty(marker, 'rotation'))) };
-        if (stopD && stopD.getBoundingClientRect().top < vh * 0.12) {
-          return { key: 'fall', spot: (t) => { const b = rows.getBoundingClientRect(); return { cx: b.left + marker.offsetLeft + marker.offsetWidth / 2, cy: vh * 0.5, h: marker.offsetHeight, rot: Math.sin(t * 0.9) * 8, lemon: 1 }; } };
-        }
+      if (rows && marker && rows.getBoundingClientRect().top < vh * 0.55) {
+        return { key: 'caps', spot: () => centre(marker.getBoundingClientRect(), marker.offsetHeight, Number(gsap.getProperty(marker, 'rotation'))) };
       }
-      if (stopD && stopD.getBoundingClientRect().top < vh * 0.8) {
+      // Who we are: as soon as its headline is on screen, the D leaves the name for the full stop.
+      if (stopD && title && title.getBoundingClientRect().top < vh * 0.9) {
         return { key: 'stop', spot: (t) => { const s = centre(stopD.getBoundingClientRect()); const ph = (t % 4.5) / 4.5; s.rot = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) * 14 : 0; return s; } };
       }
       return { key: 'hero', spot: () => centre(heroD.getBoundingClientRect(), heroD.getBoundingClientRect().height, 0, 0) };
@@ -577,19 +585,27 @@ function thread() {
     let from: Spot = { cx: 0, cy: 0, h: 0, rot: 0, lemon: 0 };
     let now: Spot = from;
     const travel = { b: 1 };
+    let falling = false;
+    const glide = gsap.parseEase('power2.inOut');
+    const dropEase = gsap.parseEase('bounce.out');
+    const slideEase = gsap.parseEase('power2.out');
     let pointed = -1;
     const render = (t: number) => {
       const next = pick();
       if (!stop || next.key !== stop.key) {
         from = { ...now };
-        if (stop) gsap.fromTo(travel, { b: 0 }, { b: 1, duration: 0.95, ease: 'power2.inOut', overwrite: true });
+        // Down into the services or the work, it drops: accelerating, then a bounce. Elsewhere it glides.
+        falling = !!stop && (next.key === 'caps' || next.key.startsWith('plate')) && stop.key !== next.key && !(stop.key.startsWith('plate') && next.key.startsWith('plate'));
+        if (stop) gsap.fromTo(travel, { b: 0 }, { b: 1, duration: falling ? 0.8 : 0.95, ease: 'none', overwrite: true });
         stop = next;
       }
       const to = stop.spot(t);
-      const e = travel.b;
-      now = e >= 1 ? to : {
-        cx: mix(from.cx, to.cx, e), cy: mix(from.cy, to.cy, e), h: mix(from.h, to.h, e),
-        rot: mix(from.rot, to.rot + 360, e), lemon: mix(from.lemon, to.lemon, e),
+      const b = travel.b;
+      const ey = falling ? dropEase(b) : glide(b);
+      const ex = falling ? slideEase(b) : glide(b);
+      now = b >= 1 ? to : {
+        cx: mix(from.cx, to.cx, ex), cy: mix(from.cy, to.cy, ey), h: mix(from.h, to.h, ex),
+        rot: mix(from.rot, to.rot + 360, ex), lemon: mix(from.lemon, to.lemon, ex),
       };
       const sc = now.h / 100;
       gsap.set(el, { x: now.cx - 36.4, y: now.cy - 50, scale: sc, rotation: now.rot, transformOrigin: '50% 50%' });
