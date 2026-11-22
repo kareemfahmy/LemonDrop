@@ -496,8 +496,8 @@ function thread() {
     let now: Spot = { cx: 0, cy: 0, h: 0, rot: 0, lemon: 0 };
     const travel = { b: 1 };
     const render = (t: number) => {
-      // Go as the end of the paragraph (the landing spot) is about to come on screen.
-      const want = stopD.getBoundingClientRect().top < innerHeight * 1.06;
+      // Go when the end of the paragraph (the landing spot) is on screen, so the whole fall is seen.
+      const want = stopD.getBoundingClientRect().top < innerHeight * 0.86;
       if (want !== down) {
         if (down !== null) {
           from = { cx: now.cx, cyPage: now.cy + scrollY, h: now.h, rot: now.rot, lemon: now.lemon };
