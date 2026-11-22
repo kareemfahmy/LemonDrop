@@ -76,7 +76,7 @@ export default function Home() {
 
       <section className="work" data-tone="light" aria-labelledby="work-title">
         <div className="work__head">
-          <h2 id="work-title" className="work__title display" data-split="lines">Selected work</h2>
+          <h2 id="work-title" className="work__title display" data-split="lines">Selected work<span className="work__stop" data-rest aria-hidden="true" /></h2>
           <p className="work__count">Four projects, each built from the same three parts</p>
         </div>
         <WorkPlates items={projects} />

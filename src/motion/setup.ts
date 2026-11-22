@@ -355,7 +355,7 @@ function services() {
           x: l.left - w.left + 8 - drop.offsetLeft,
           travel: l.width - dw - 16,
           laneW: l.width,
-          roll: innerHeight * 0.55, // scroll spent rolling along the line
+          roll: innerHeight * 0.32, // scroll spent rolling along the line (it ends while the line is on screen)
         };
       }
     };
@@ -400,21 +400,21 @@ function services() {
         pos.x += (tx - pos.x) * k; pos.y += (ty - pos.y) * k;
         rot = turnsAt(Math.min(pos.y, last())) * 360;
       } else if (fall.f < 1) {
-        // the fall: straight from the last row onto the line's start, with a bounce, turning once
+        // the fall: straight down from the last row onto the line's start, with a bounce
         pos.x = land.x * slide(fall.f);
         pos.y = last() + (land.y - last()) * bounce(fall.f);
-        rot = base() + fall.f * 360;
+        rot = base();
       } else {
         tx = land.x + land.travel * r; ty = land.y;
         const k = instant ? 1 : 1 - Math.pow(0.86, gsap.ticker.deltaRatio());
         pos.x += (tx - pos.x) * k; pos.y = ty;
         const rr = (pos.x - land.x) / land.travel;
-        rot = base() + 360 + rr * Math.max(1, Math.round(land.travel / (Math.PI * drop.offsetHeight))) * 360;
+        rot = base() + rr * Math.max(1, Math.round(land.travel / (Math.PI * drop.offsetHeight))) * 360;
       }
       setX(pos.x); setY(pos.y); setR(rot);
       if (line) line.style.transform = `scaleX(${lane && fall.f >= 1 ? Math.min(1, (pos.x - land.x + drop.offsetWidth + 8) / land.laneW).toFixed(4) : 0})`;
       // Published for the thread: rolled to the end, and the scroll position where that happens.
-      const done = lane && fall.f >= 1 && pos.x >= land.x + land.travel - 2;
+      const done = lane && fall.f >= 1 && r >= 1 && pos.x >= land.x + land.travel * 0.97;
       drop.dataset.done = done ? '1' : '0';
       drop.dataset.doneAt = String(Math.round(top + edge() + land.roll - innerHeight * 0.5));
       if (row !== active) { active = row; rows.forEach((el, i) => el.classList.toggle('is-on', i === active)); }
@@ -529,17 +529,17 @@ function footerField() {
   });
 }
 
-// The thread (home): one lemon drop from the hero to the footer, and at every stop it has a job.
-//   hero      it is the D of the name (in paper, like the letters)
-//   statement it is the full stop of the paragraph, tipping now and then as if about to roll off
-//   fall      it waits at the left edge, in the middle of the screen, while the services title passes
-//   services  it marks the row being read, then falls to the separator and rolls along it drawing
-//             the line (the services driver moves an invisible marker; the thread rides on it)
-//   work      it points at each project in turn, beside its name
-//   footer    it fills the D of the name that closes the page
-// The stop is chosen from the scroll. Changing stop starts a short travel from wherever the drop is to
-// the new stop's live position (which keeps moving with the page), turning once and changing colour
-// on the way; once there it sits exactly on its slot. One element, one clock.
+// The thread (home). The drop has three owners, one after the other:
+//   1. hero to who we are: it is the D of the name; when the who-we-are section has come half way up
+//      the screen it falls into the paragraph and becomes its full stop (tipping now and then).
+//   2. the services: their own drop is already in the list; it marks the row being read, falls onto
+//      the separator and rolls along it (services()). The travelling drop is hidden meanwhile.
+//   3. after the separator: the travelling drop takes over exactly where the roll ended, falls off the
+//      end of the line to become the full stop of "Selected work", and when the footer opens, falls
+//      into the D of the closing name.
+// Falls are timed and measured against the page, not the screen: a drop always moves down the page
+// toward its slot (with the page scrolling under it), never back up it. At a stop it sits exactly on
+// its slot. One element, one clock.
 function thread() {
   onPage(({ intro, instant }) => {
     const el = document.querySelector<HTMLElement>('[data-thread]');
@@ -548,83 +548,72 @@ function thread() {
     const html = document.documentElement;
     const main = document.getElementById('main')!;
     const stopD = document.querySelector<HTMLElement>('[data-statement-end]');
-    const rows = document.querySelector<HTMLElement>('[data-caps]');
     const marker = document.querySelector<HTMLElement>('[data-caps-drop]');
-    const platesBox = document.querySelector<HTMLElement>('.plates');
-    const plates = [...document.querySelectorAll<HTMLElement>('.plate')];
+    const rest = document.querySelector<HTMLElement>('[data-rest]');
     const footD = document.querySelector<SVGElement>('.footer__word .wm__g--d .wm__shape');
     type Spot = { cx: number; cy: number; h: number; rot: number; lemon: number };
-    type Stop = { key: string; spot: (t: number) => Spot };
+    type Stop = { key: string; spot: (t: number) => Spot; page: boolean };
     const centre = (r: DOMRect, h = r.height, rot = 0, lemon = 1): Spot => ({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, h, rot, lemon });
-    const title = document.getElementById('statement-title');
     const pick = (): Stop => {
       const vh = innerHeight;
-      if (footD && main.getBoundingClientRect().bottom < vh * 0.6) return { key: 'foot', spot: () => centre(footD.getBoundingClientRect()) };
-      // Work: only once the drop has rolled to the end of the separator. It falls off the end of the
-      // line onto the nearest project (the right-hand one) and then points at each in turn, right to left.
-      if (platesBox && plates.length && marker?.dataset.done === '1') {
-        const n = plates.length;
-        // a screen's height of scroll to visit all of them, starting from where the roll ended
-        const p = Math.min(0.999, Math.max(0, (scrollY - Number(marker.dataset.doneAt || 0) - vh * 0.05) / (vh * 0.62)));
-        const i = n - 1 - Math.floor(p * n);
-        const m = plates[i].querySelector<HTMLElement>('[data-plate-mark]')!;
-        return { key: `plate${i}`, spot: () => centre(m.getBoundingClientRect()) };
+      if (footD && main.getBoundingClientRect().bottom < vh * 0.6) return { key: 'foot', page: false, spot: () => centre(footD.getBoundingClientRect()) };
+      if (marker?.dataset.done === '1') {
+        const past = scrollY - Number(marker.dataset.doneAt || 0);
+        if (rest && past > vh * 0.04) return { key: 'rest', page: true, spot: () => centre(rest.getBoundingClientRect()) };
+        return { key: 'end', page: true, spot: () => centre(marker.getBoundingClientRect(), marker.offsetHeight, Number(gsap.getProperty(marker, 'rotation'))) };
       }
-      if (rows && marker && rows.getBoundingClientRect().top < vh * 0.55) {
-        return { key: 'caps', spot: () => centre(marker.getBoundingClientRect(), marker.offsetHeight, Number(gsap.getProperty(marker, 'rotation'))) };
+      const sec = stopD?.closest('section');
+      if (stopD && sec && sec.getBoundingClientRect().top < vh * 0.45) {
+        return { key: 'stop', page: true, spot: (t) => { const s = centre(stopD.getBoundingClientRect()); const ph = (t % 4.5) / 4.5; s.rot = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) * 14 : 0; return s; } };
       }
-      // Who we are: as soon as its headline is on screen, the D leaves the name for the full stop.
-      if (stopD && title && title.getBoundingClientRect().top < vh * 0.9) {
-        return { key: 'stop', spot: (t) => { const s = centre(stopD.getBoundingClientRect()); const ph = (t % 4.5) / 4.5; s.rot = ph < 0.25 ? Math.sin((ph / 0.25) * Math.PI) * 14 : 0; return s; } };
-      }
-      return { key: 'hero', spot: () => centre(heroD.getBoundingClientRect(), heroD.getBoundingClientRect().height, 0, 0) };
+      return { key: 'hero', page: true, spot: () => centre(heroD.getBoundingClientRect(), heroD.getBoundingClientRect().height, 0, 0) };
     };
     const paper = [239, 239, 236], lemon = [255, 216, 41];
     const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+    const fallY = gsap.parseEase('power2.in');
+    const easeX = gsap.parseEase('power1.inOut');
     let stop: Stop | null = null;
-    let from: Spot = { cx: 0, cy: 0, h: 0, rot: 0, lemon: 0 };
-    let now: Spot = from;
+    let from = { cx: 0, cyPage: 0, h: 0, rot: 0, lemon: 0 }; // where the fall began, pinned to the page
+    let now: Spot = { cx: 0, cy: 0, h: 0, rot: 0, lemon: 0 };
     const travel = { b: 1 };
-    let falling = false;
-    const glide = gsap.parseEase('power2.inOut');
-    const dropEase = gsap.parseEase('bounce.out');
-    const slideEase = gsap.parseEase('power2.out');
-    let pointed = -1;
+    // Hand-overs between the travelling drop and the services' own drop are instant: same spot.
+    const instantPair = (a: string, b: string) => (a === 'stop' && b === 'end') || (a === 'end' && b === 'stop');
     const render = (t: number) => {
       const next = pick();
       if (!stop || next.key !== stop.key) {
-        from = { ...now };
-        // Down into the services or the work, it drops: accelerating, then a bounce. Elsewhere it glides.
-        falling = !!stop && (next.key === 'caps' || next.key.startsWith('plate')) && stop.key !== next.key && !(stop.key.startsWith('plate') && next.key.startsWith('plate'));
-        if (stop) gsap.fromTo(travel, { b: 0 }, { b: 1, duration: falling ? 0.8 : 0.95, ease: 'none', overwrite: true });
+        if (stop && !instantPair(stop.key, next.key)) {
+          from = { cx: now.cx, cyPage: now.cy + scrollY, h: now.h, rot: now.rot, lemon: now.lemon };
+          gsap.fromTo(travel, { b: 0 }, { b: 1, duration: 0.75, ease: 'none', overwrite: true });
+        } else { gsap.killTweensOf(travel); travel.b = 1; }
         stop = next;
       }
       const to = stop.spot(t);
       const b = travel.b;
-      const ey = falling ? dropEase(b) : glide(b);
-      const ex = falling ? slideEase(b) : glide(b);
-      now = b >= 1 ? to : {
-        cx: mix(from.cx, to.cx, ex), cy: mix(from.cy, to.cy, ey), h: mix(from.h, to.h, ex),
-        rot: mix(from.rot, to.rot + 360, ex), lemon: mix(from.lemon, to.lemon, ex),
-      };
+      if (b >= 1) now = to;
+      else {
+        const ey = fallY(b), ex = easeX(b);
+        now = { cx: mix(from.cx, to.cx, ex), cy: mix(from.cyPage - scrollY, to.cy, ey), h: mix(from.h, to.h, ex), rot: mix(from.rot, to.rot, ex), lemon: mix(from.lemon, to.lemon, ex) };
+      }
       const sc = now.h / 100;
       gsap.set(el, { x: now.cx - 36.4, y: now.cy - 50, scale: sc, rotation: now.rot, transformOrigin: '50% 50%' });
       const c = paper.map((v, i) => Math.round(mix(v, lemon[i], now.lemon)));
       el.style.backgroundColor = `rgb(${c.join(' ')})`;
       el.style.boxShadow = `inset 0 0 0 ${(1.5 / Math.max(sc, 0.2)).toFixed(2)}px rgb(17 17 16 / ${(0.85 * now.lemon).toFixed(2)})`;
-      const p = stop.key.startsWith('plate') ? Number(stop.key.slice(5)) : -1;
-      if (p !== pointed) { pointed = p; plates.forEach((pl, i) => pl.classList.toggle('is-pointed', i === p)); }
+      // While the services own the drop (the thread is parked at the full stop, off screen), hide it;
+      // once it has taken over again, the services' drop steps aside.
+      const caps = stop.key === 'stop' && !!marker && !!stopD && stopD.getBoundingClientRect().bottom < 0;
+      html.classList.toggle('thread-caps', caps);
+      html.classList.toggle('thread-past', ['end', 'rest', 'foot'].includes(stop.key));
     };
     let on = false;
     const tick = (t: number) => { if (on) render(t); };
     const enable = () => { if (on) return; on = true; render(gsap.ticker.time); html.classList.add('thread-on'); };
     gsap.ticker.add(tick);
     // It takes over the name's D once the name has risen into place.
-    if (instant) gsap.delayedCall(2.6, enable); else intro.add(enable, 3.0);
+    if (instant) gsap.delayedCall(2.6, enable); else intro.add(enable, 1.7);
     return () => {
       gsap.ticker.remove(tick);
-      html.classList.remove('thread-on');
-      plates.forEach((pl) => pl.classList.remove('is-pointed'));
+      html.classList.remove('thread-on', 'thread-caps', 'thread-past');
     };
   });
 }

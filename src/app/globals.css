@@ -514,6 +514,8 @@ html:not(.js) .hero__toggle { display: none; }
 .work__title { font-size: var(--t-xl); }
 .work__count { font-size: var(--t-s); color: var(--muted); }
 .work__more { padding: calc(var(--u) * 4) var(--gutter) 0; }
+/* The full stop of "Selected work": where the drop rests after the separator. */
+.work__stop { display: inline-block; width: 0.42em; height: 0.74em; margin-left: 0.12em; vertical-align: 0; }
 
 /* Plates: one portrait visual per project, hung at different heights */
 .plates {
@@ -878,7 +880,6 @@ html:not(.js) .hero__toggle { display: none; }
 html.thread-on .thread { visibility: visible; }
 html.thread-on .hero__title .wm__g--d .wm__shape,
 html.thread-on [data-statement-end],
-html.thread-on [data-caps-drop] { visibility: hidden; }
-.plate__mark { display: inline-block; width: 0.5em; height: 1em; margin-right: 0.45em; vertical-align: -0.15em; }
-.plate { transition: opacity 0.4s var(--e-soft); }
-.plate.is-pointed .plate__cap { color: var(--fg); }
+html.thread-past [data-caps-drop] { visibility: hidden; }
+/* While the services own the drop, the travelling one steps aside. */
+html.thread-caps .thread { visibility: hidden; }
