@@ -878,6 +878,8 @@ html:not(.js) .hero__toggle { display: none; }
   border-radius: var(--d); background: var(--lemon); box-shadow: inset 0 0 0 1.5px rgb(17 17 16 / 0.85);
   visibility: hidden; will-change: transform;
 }
-html.thread-on .thread { visibility: visible; }
-html.thread-on .hero__title .wm__g--d .wm__shape,
+/* The paragraph's full stop is always the travelling D's job; the name's D hands over only while the
+   travelling one is away from it. */
 html.thread-on [data-statement-end] { visibility: hidden; }
+html.thread-away .thread { visibility: visible; }
+html.thread-away .hero__title .wm__g--d .wm__shape { visibility: hidden; }

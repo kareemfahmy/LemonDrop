@@ -471,7 +471,7 @@ function footerField() {
 // so it always travels between the two slots as they scroll, never drifting the wrong way. At either
 // end it sits exactly on its slot; at the full stop it tips forward now and then.
 function thread() {
-  onPage(({ intro, instant }) => {
+  onPage(() => {
     const el = document.querySelector<HTMLElement>('[data-thread]');
     const heroD = document.querySelector<SVGElement>('.hero__title .wm__g--d .wm__shape');
     // The full stop lives inside a paragraph that SplitText re-splits (after fonts load, on resize),
@@ -526,6 +526,9 @@ function thread() {
         const ey = down ? fall(b) : lift(b), ex = side(b);
         now = { cx: mix(from.cx, to.cx, ex), cy: mix(from.cyPage - scrollY, to.cy, ey), h: mix(from.h, to.h, ex), rot: mix(from.rot, to.rot, ex), lemon: mix(from.lemon, to.lemon, ex) };
       }
+      // While it rests in the name, the name's own D shows (it rises with the other letters); the
+      // travelling D only shows while it is away from the name or on its way.
+      html.classList.toggle('thread-away', !!down || travel.b < 1);
       const sc = now.h / 100;
       // Placed in page coordinates (relative to its container), so between frames it scrolls with the
       // content like any other element and can never trail behind a fast scroll.
@@ -535,14 +538,13 @@ function thread() {
       el.style.backgroundColor = `rgb(${c.join(' ')})`;
       el.style.boxShadow = `inset 0 0 0 ${(1.5 / Math.max(sc, 0.2)).toFixed(2)}px rgb(17 17 16 / ${(0.85 * now.lemon).toFixed(2)})`;
     };
-    let on = false;
-    // Only while the hero or the who-we-are section is on screen.
+    // In charge from the first frame: scrolling right after the loader must still play the fall (it used
+    // to take over 1.7 s late, so an early scroll skipped it and briefly showed two Ds).
     const near = () => section.getBoundingClientRect().bottom > -innerHeight * 0.2;
-    const tick = (t: number) => { if (on && near()) render(t); };
-    const enable = () => { if (on) return; on = true; render(gsap.ticker.time); html.classList.add('thread-on'); };
+    const tick = (t: number) => { if (near()) render(t); };
+    html.classList.add('thread-on');
+    render(gsap.ticker.time);
     gsap.ticker.add(tick);
-    // It takes over the name's D once the name has risen into place.
-    if (instant) gsap.delayedCall(2.6, enable); else intro.add(enable, 1.7);
-    return () => { gsap.ticker.remove(tick); html.classList.remove('thread-on'); };
+    return () => { gsap.ticker.remove(tick); html.classList.remove('thread-on', 'thread-away'); };
   });
 }
