@@ -157,7 +157,7 @@ html.lenis, html.lenis body { height: auto; }
   position: fixed; inset: 0; z-index: var(--z-loader); color: var(--paper);
   display: grid; place-items: center;
 }
-html:not(.js) #loader, html.seen #loader, #loader[hidden] { display: none; }
+html:not(.js) #loader, html.seen #loader, html.no-boot #loader, #loader[hidden] { display: none; }
 /* No scrolling while the loader plays (from first paint, before the scripts run). */
 html.js.motion:not(.seen):not(.is-loaded), html.js.motion:not(.seen):not(.is-loaded) body { overflow: hidden; }
 .seen:not(.is-booted) [data-intro] { visibility: visible; }
