@@ -8,7 +8,24 @@ const Block = ({ t, c }: { t: string; c: string }) => <rect transform={t} x={BLO
 const Step = ({ t, c }: { t: string; c: string }) => <rect transform={`${t} translate(-148 -250)`} x={STEP.x} y={STEP.y} width={STEP.w} height={STEP.h} fill={c} />;
 const Drop = ({ t, c }: { t: string; c: string }) => <path transform={`${t} translate(-247 0)`} d={DROP_PATH} fill={c} />;
 
-export function KitCover({ project, className, label = true }: { project: Project; className?: string; label?: boolean }) {
+export function KitCover({ project, className, label = true, variant = 'cover' }: { project: Project; className?: string; label?: boolean; variant?: 'cover' | 'plate' }) {
+  // Real work: its own screenshot. 'plate' is the 4:5 portrait used on the home page.
+  if (project.media) {
+    const src = variant === 'plate' ? project.media.plate : project.media.cover;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        className={`work-img ${className ?? ''}`}
+        src={src}
+        alt={label ? project.media.coverAlt : ''}
+        aria-hidden={label ? undefined : true}
+        width={variant === 'plate' ? 1920 : 2400}
+        height={variant === 'plate' ? 2400 : 1800}
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
   const [ground, drop, parts] = project.palette;
   const body = (() => {
     switch (project.layout) {

@@ -4,7 +4,8 @@
 // - Production URL `https://lemondrop.studio` and email `hello@lemondrop.studio` are placeholders.
 // - Founder bio is drafted from what we know (Kareem Fahmy, computer science, technical support
 //   for production software, Cairo). Review the wording.
-// - Every project below is a FICTIONAL placeholder (`placeholder: true`): invented names, briefs and
+// - Saeid Rabie is real (client work, imagery captured from the live site). Every other project below
+//   is a FICTIONAL placeholder (`placeholder: true`): invented names, briefs and
 //   outcomes that show the format. Replace them with real work, real imagery and real results.
 // - The engagement steps on /studio describe a sensible default process, not a published policy.
 // - Social links are empty until real profiles are added.
@@ -23,9 +24,12 @@ export type Project = {
   layout: 'tilt' | 'tower' | 'row' | 'sunrise';
   context: string;
   idea: string;
-  craft: { kind: 'palette' | 'flow' | 'layout'; caption: string; steps?: string[]; labels?: string[] }[];
+  craft: { kind: 'palette' | 'flow' | 'layout' | 'shot'; caption: string; steps?: string[]; labels?: string[]; src?: string; alt?: string }[];
   outcome: string;
   placeholder?: boolean;
+  url?: string; // the live site
+  // Real imagery. Without it the generated cover (KitCover) stands in.
+  media?: { cover: string; plate: string; coverAlt: string };
 };
 
 export const site = {
@@ -127,28 +131,36 @@ export const capabilities = [
 
 export const projects: Project[] = [
   {
-    slug: 'second-hand',
-    title: 'Second Hand',
-    client: 'Pre-owned luxury watch dealer',
-    sector: 'Commerce',
-    year: 2026,
-    services: ['Strategy', 'Design', 'Engineering'],
+    slug: 'saeid-rabie',
+    title: 'Saeid Rabie',
+    client: 'Saeid Rabie Hair Salon',
+    sector: 'Brand site',
+    year: 2025,
+    services: ['Strategy', 'Design', 'Framer build'],
+    url: 'https://saeidrabie.com/',
     summary:
-      'An online boutique that sells watches the way the shop does: one piece at a time, with the full story of each.',
-    palette: ['#14231D', '#C9A86A', '#E9E5DA'],
+      "The online home of a men's salon that has been cutting hair since 1980: the brand, its services, a gallery and every branch across Egypt, in one site that works as well on a phone as on a desk.",
+    palette: ['#0B0B0B', '#E8B63A', '#EFEFEF'],
     layout: 'tilt',
     context:
-      'The dealer sold through a counter and a phone. Their old site listed watches like spare parts, so buyers called to ask what the photos could not show, and the team spent its day answering the same questions.',
+      'Saeid Rabie has been a name in men\'s grooming in Egypt since 1980, with 16 branches and a salon truck on the road. What it lacked was one place that showed the brand properly or told you where the nearest branch was and how to reach it.',
     idea:
-      'Treat every watch as a single-item shop. Each listing carries provenance, condition notes and service history up front, with one clear way to reserve it.',
+      'Make the site the salon\'s front window and its directory at once. The founder and the craft lead the home page, in black and gold with the signature script; underneath, every branch has its own page with opening hours, phone, address and a map link, so finding the nearest chair takes two taps.',
     craft: [
-      { kind: 'palette', caption: 'A dial-green ground and a brass accent taken from the shop itself.' },
-      { kind: 'flow', caption: 'Reserving a piece in three steps, without an account.', steps: ['Browse', 'Read the story', 'Reserve', 'Collect or ship'] },
-      { kind: 'layout', caption: 'Listing schematic: the story sits beside the photos, not under them.', labels: ['Photos', 'Story', 'Reserve'] },
+      { kind: 'palette', caption: 'Black, gold and white, taken from the salons themselves: the gold of the lettering over every door.' },
+      { kind: 'shot', src: '/work/saeid-rabie/branches.jpg', alt: 'The all-branches page: a grid of salon storefronts, each with its area and a View details button', caption: 'Sixteen branches, one index. Each card opens that branch\'s own page.' },
+      { kind: 'shot', src: '/work/saeid-rabie/branch.jpg', alt: 'A branch page for Oscar, New Cairo, with a photo of the salon, opening hours, phone, address and a Google Maps button', caption: 'Every branch gets hours, a phone number that dials, the address and a map link.' },
+      { kind: 'shot', src: '/work/saeid-rabie/services.jpg', alt: 'The services section: five tall image panels for haircuts, grooming, hair colouring, skin care and the groom\'s package', caption: 'The specialties, as panels you can scan in a second.' },
+      { kind: 'shot', src: '/work/saeid-rabie/truck.jpg', alt: 'The Saeid Rabie Truck section: a photo of the branded van beside a description and a Book now button', caption: 'The salon on wheels, with booking a tap away.' },
+      { kind: 'shot', src: '/work/saeid-rabie/phones.jpg', alt: 'Two phone screens of the site: the home page with the founder, and a branch page', caption: 'Designed for the phone first, then scaled up to the desk.' },
     ],
     outcome:
-      'Shipped as a custom storefront with a reservation flow and a stock tool the staff update from their phones.',
-    placeholder: true,
+      'A complete online presence built in Framer: home, about, services, a gallery, an all-branches index and a page for every branch, tuned for phones. Live at saeidrabie.com.',
+    media: {
+      cover: '/work/saeid-rabie/cover.jpg',
+      plate: '/work/saeid-rabie/plate.jpg',
+      coverAlt: 'The Saeid Rabie home page: the founder in black and white beside the salon\'s script logo and the words Hair Salon',
+    },
   },
   {
     slug: 'baseload',

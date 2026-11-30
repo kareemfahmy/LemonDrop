@@ -13,7 +13,7 @@ export function WorkPlates({ items }: { items: Project[] }) {
         <li key={p.slug} className="plate">
           <Link className="plate__link" href={`/work/${p.slug}/`} data-label={p.title}>
             <span className="plate__media" data-reveal="appear" data-appear={i}>
-              <KitCover project={p} label={false} />
+              <KitCover project={p} label={false} variant="plate" />
             </span>
             <span className="plate__cap">
               <h3 className="plate__name">{p.title}</h3>

@@ -42,6 +42,7 @@ export default async function CasePage({ params }: PageProps<'/work/[slug]'>) {
           <dt>Client</dt><dd>{p.client}</dd>
           <dt>Year</dt><dd className="tabular">{p.year}</dd>
           <dt>Parts</dt><dd>{p.services.join(', ')}</dd>
+          {p.url && (<><dt>Live</dt><dd><a className="link" href={p.url} target="_blank" rel="noopener">{p.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></dd></>)}
         </dl>
       </header>
 
@@ -65,9 +66,14 @@ export default async function CasePage({ params }: PageProps<'/work/[slug]'>) {
         </section>
         <section className="craft" aria-labelledby="craft">
           <h2 id="craft" className="craft__h">Craft</h2>
-          {p.craft.map((c) => (
-            <figure key={c.kind} className="craft__fig" data-reveal="up">
-              <div className="craft__frame"><CraftFigure project={p} item={c} /></div>
+          {p.craft.map((c, n) => (
+            <figure key={`${c.kind}-${n}`} className={`craft__fig${c.kind === 'shot' ? ' craft__fig--shot' : ''}`} data-reveal="up">
+              <div className="craft__frame">
+                {c.kind === 'shot' && c.src
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img className="work-img" src={c.src} alt={c.alt ?? ''} width={2000} height={1500} loading="lazy" decoding="async" />
+                  : <CraftFigure project={p} item={c} />}
+              </div>
               <figcaption className="craft__cap">{c.caption}</figcaption>
             </figure>
           ))}

@@ -883,3 +883,16 @@ html:not(.js) .hero__toggle { display: none; }
 html.thread-on [data-statement-end] { visibility: hidden; }
 html.thread-away .thread { visibility: visible; }
 html.thread-away .hero__title .wm__g--d .wm__shape { visibility: hidden; }
+
+/* Real project imagery fills the same frames the generated covers do. */
+.work-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.plate__media .work-img, .card__media .work-img { transition: scale 0.9s var(--e-out); }
+@media (hover: hover) {
+  .plate__link:hover .plate__media .work-img, .card:hover .card__media .work-img { scale: 1.05; }
+}
+.case-cover__media:has(.work-img) { aspect-ratio: 4 / 3; }
+.craft__fig--shot .craft__frame { aspect-ratio: 4 / 3; }
+/* More than three figures: the rest alternate down the page. */
+.craft__fig:nth-of-type(4) { grid-column: 1 / 8; }
+.craft__fig:nth-of-type(5) { grid-column: 6 / 13; }
+.craft__fig:nth-of-type(6) { grid-column: 1 / 9; }
