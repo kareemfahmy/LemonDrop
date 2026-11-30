@@ -16,6 +16,7 @@ export function setupMotion() {
   loader();
   transition();
   hero();
+  caseIntro();
   tone();
   headerAway();
   titles();
@@ -89,6 +90,29 @@ function loader() {
 // Home hero: footage under the headline. It fades up with the page intro (so the loader hands over
 // to flat ink first), plays only while the hero is on screen, and can be paused. Scrolling away
 // drifts the footage and closes an ink veil over it, so the hero runs into the section below.
+// Case study cover recordings: play once as the page is uncovered, hold on the last frame (the
+// site's hero), replay after the cover has fully left the screen and comes back.
+function caseIntro() {
+  onPage(({ intro, instant }) => {
+    const video = document.querySelector<HTMLVideoElement>('[data-case-intro]');
+    if (!video) return;
+    const toEnd = () => { if (video.duration) video.currentTime = video.duration; };
+    if (prefersReducedMotion()) {
+      if (video.readyState >= 1) toEnd(); else video.addEventListener('loadedmetadata', toEnd, { once: true });
+      return;
+    }
+    const play = () => { video.currentTime = 0; video.play().catch(() => {}); };
+    if (instant) play(); else intro.call(play, [], 0.3);
+    let gone = false;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) { gone = true; video.pause(); }
+      else if (gone) { gone = false; play(); }
+    });
+    io.observe(video);
+    return () => { io.disconnect(); video.pause(); };
+  });
+}
+
 function hero() {
   onPage(({ intro, instant }) => {
     const root = document.querySelector<HTMLElement>('[data-hero]');

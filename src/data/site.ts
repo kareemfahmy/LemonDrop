@@ -29,7 +29,7 @@ export type Project = {
   placeholder?: boolean;
   url?: string; // the live site
   // Real imagery. Without it the generated cover (KitCover) stands in.
-  media?: { cover: string; plate: string; coverAlt: string };
+  media?: { cover: string; plate: string; coverAlt: string; intro?: string };
 };
 
 export const site = {
@@ -157,6 +157,7 @@ export const projects: Project[] = [
     outcome:
       'A complete online presence built in Framer: home, about, services, a gallery, an all-branches index and a page for every branch, tuned for phones. Live at saeidrabie.com.',
     media: {
+      intro: '/work/saeid-rabie/intro.mp4', // screen recording of the live site loading: preloader into hero
       cover: '/work/saeid-rabie/cover.jpg',
       plate: '/work/saeid-rabie/plate.jpg',
       coverAlt: 'The Saeid Rabie home page: the founder in black and white beside the salon\'s script logo and the words Hair Salon',

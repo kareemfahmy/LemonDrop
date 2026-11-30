@@ -891,6 +891,7 @@ html.thread-away .hero__title .wm__g--d .wm__shape { visibility: hidden; }
   .plate__link:hover .plate__media .work-img, .card:hover .card__media .work-img { scale: 1.05; }
 }
 .case-cover__media:has(.work-img) { aspect-ratio: 4 / 3; }
+.work-img--intro { background: #fff; } /* matches the recording's first frame while it loads */
 .craft__fig--shot .craft__frame { aspect-ratio: 4 / 3; }
 /* More than three figures: the rest alternate down the page. */
 .craft__fig:nth-of-type(4) { grid-column: 1 / 8; }

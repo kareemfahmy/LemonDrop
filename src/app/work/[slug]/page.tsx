@@ -48,7 +48,19 @@ export default async function CasePage({ params }: PageProps<'/work/[slug]'>) {
 
       <div className="case-cover" data-tone="light">
         <div className="case-cover__media" data-reveal="clip" data-intro data-delay="0.2">
-          <KitCover project={p} />
+          {p.media?.intro ? (
+            <video
+              className="work-img work-img--intro"
+              data-case-intro
+              src={p.media.intro}
+              muted
+              playsInline
+              preload="auto"
+              aria-label={`${p.title}: the live site loading, from its preloader into the home page`}
+            />
+          ) : (
+            <KitCover project={p} />
+          )}
         </div>
         {p.placeholder && (
           <p className="case-note">Placeholder case study: the client, brief and outcome are illustrative and will be replaced with real work.</p>
