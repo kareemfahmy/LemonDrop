@@ -245,7 +245,7 @@ This pass supersedes the earlier sections where they disagree:
 | Who we are (home) | "One studio. No handovers." | New copy. A full screen of dark ground: headline left, paragraph right, centred as a pair. Both rise line by line once. The D at the end of the paragraph grows out from its flat side as a lemon outline, then fills from the bottom. Tried and removed: a large rolling drop; a held, scaling block (stuttered); clipping the hero video to a D on the way out (costly per frame). |
 | Between sections (home) | Nothing | Statement to services: the change of ground, dark to light. Services to work: a dimension line that draws across with the drop rolling along it, labelled with the section it leads into. |
 | What we make, title | A plain heading | Three words on three baselines: "We" and "Make" solid, "What" an italic outline on top that inverts where it crosses them. Each drifts sideways at its own speed while the title is on screen (scrubbed), after the "What we do" title in the client's reference recording. Inter italic, not the reference's serif. This is the one scroll-scrubbed text effect on the site. |
-| Selected work (home) | Text index with a hover preview | Four portrait plates as the only way into the projects. Each grows from a small window in its own corner to full size, on its own delay and duration (`data-reveal="appear"`); it plays once in view, resets when fully off screen and replays on re-entry. The text index and its preview are removed. |
+| Selected work (home) | Text index with a hover preview | Landscape 4:3 plates, two per row (one on phones), as the only way into the projects. Each grows from a small window in its own corner to full size, on its own delay and duration (`data-reveal="appear"`); it plays once in view, resets when fully off screen and replays on re-entry. The text index and its preview are removed. |
 | What we make (home) | Hairline list beside a sticky heading | Six rows in regular weight and Title Case, well under the heading's size, and a lemon drop that marks your place: it rolls to the row at the middle of the screen as you scroll, one full turn per row, and that row comes to full strength. Scroll is the only input (a hover version fought the scroll and was removed). Each row links to the contact page with that need preselected (`?need=`). |
 | Footer | Headline, small button, a second screen of the assembled mark | One compact section in two halves. Left: the question, the D button (floods with lemon on hover or focus; its label assembles from the three parts) and the contact line. Right: the bench, the mark as three loose parts to drag onto a dashed outline; building it floods the button. On /contact the button offers "See the work" instead of pointing at its own page. |
 
@@ -268,7 +268,7 @@ The studio's own footage, supplied with a commercial licence: two edits (Hero 1,
 
 Every project visual is still the generated `KitCover`. Per project, supply:
 
-- Portrait 4:5 at 1920 × 2400 for the home plates.
+- Landscape 4:3 at 2400 × 1800 for the home plates (`media.home`, falls back to `media.cover`).
 - Landscape 4:3 at 2400 × 1800 for the /work wall, the case page cover, the hover preview and the phone row cover.
 - sRGB. PNG for interface shots, JPG at quality 90 or higher for photography. Subject inside the central 80%: the hover state rounds the right edge into a D.
 - Optional loop per project: MP4 (H.264), 1600 px wide, 6 to 10 s, no audio, under 3 MB, same aspect ratio as its slot.

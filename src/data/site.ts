@@ -29,7 +29,8 @@ export type Project = {
   placeholder?: boolean;
   url?: string; // the live site
   // Real imagery. Without it the generated cover (KitCover) stands in.
-  media?: { cover: string; plate: string; coverAlt: string; intro?: string };
+  // cover: 4:3 at 2400x1800. home: optional different 4:3 image for the home page (falls back to cover).
+  media?: { cover: string; home?: string; coverAlt: string; intro?: string };
 };
 
 export const site = {
@@ -159,7 +160,6 @@ export const projects: Project[] = [
     media: {
       intro: '/work/saeid-rabie/intro.mp4', // screen recording of the live site loading: preloader into hero
       cover: '/work/saeid-rabie/cover.jpg',
-      plate: '/work/saeid-rabie/plate.jpg',
       coverAlt: 'The Saeid Rabie home page: the founder in black and white beside the salon\'s script logo and the words Hair Salon',
     },
   },
