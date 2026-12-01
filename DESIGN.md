@@ -198,7 +198,7 @@ None. The concept is crisp geometry, best served by SVG + GSAP transforms (cheap
 ```
 
 Inner pages:
-- `/work`: poster title "Work" at mega, then the index with inline covers (gallery wall of kit covers on desktop, single column on phone).
+- `/work`: poster title "Work" at mega, then the index with inline covers (two landscape covers per row on desktop and tablet, one on phones, matching the home plates).
 - `/work/[slug]`: title + one-line summary, meta grid, kit cover full-bleed, Context / Idea / Craft (palette and flow schematics, labelled as schematics) / Outcome, next project.
 - `/studio`: statement, the three parts as a method (static exploded diagrams), capabilities in detail, founder note, how an engagement runs (a real sequence, so numbered), CTA.
 - `/contact`: a brief builder (choose what you need, timeline, budget range) that writes the email for you; the press from concept B condenses the choices into one line.

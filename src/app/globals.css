@@ -646,11 +646,8 @@ html:not(.js) .hero__toggle { display: none; }
 .page-head__meta { grid-column: 1 / 7; margin-top: calc(var(--u) * 4); align-self: end; font-size: var(--t-s); color: var(--muted); }
 
 /* /work gallery wall */
-.wall { padding-block: calc(var(--u) * 4) calc(var(--u) * 12); row-gap: calc(var(--u) * 8); }
-.wall__item:nth-child(4n + 1) { grid-column: 1 / 8; }
-.wall__item:nth-child(4n + 2) { grid-column: 9 / 13; margin-top: 30%; }
-.wall__item:nth-child(4n + 3) { grid-column: 2 / 6; }
-.wall__item:nth-child(4n + 4) { grid-column: 7 / 13; margin-top: -12%; }
+.wall { padding-block: calc(var(--u) * 4) calc(var(--u) * 12); row-gap: calc(var(--u) * 6); }
+.wall.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* two landscape cards per row, like the home plates */
 .card { display: block; }
 .card__media { position: relative; aspect-ratio: 4 / 3; overflow: clip; border-radius: 0; transition: border-radius 0.7s var(--e-out); }
 .card__media svg { width: 100%; height: 100%; transition: scale 0.9s var(--e-out); }
@@ -838,7 +835,7 @@ html:not(.js) .hero__toggle { display: none; }
   .page-head__title { font-size: clamp(3.4rem, 19vw, 6rem); }
   /* Same wrap before and after the display font arrives: no ch-based cap, no extra stretch. */
   .page-head__title--long { font-size: clamp(2.3rem, 10.5vw, 3.2rem); max-width: none; }
-  .wall__item:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
+  .wall.grid { grid-template-columns: minmax(0, 1fr); }
   .case-head__title { font-size: clamp(3.2rem, 17vw, 6rem); }
   .case-head__summary, .case-meta { grid-column: 1 / -1; }
   .case-block__h, .case-block__p, .craft__h, .craft__fig:nth-of-type(n) { grid-column: 1 / -1; }
