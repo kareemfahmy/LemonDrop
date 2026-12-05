@@ -4,7 +4,7 @@
 // - Production URL `https://lemondrop.studio` and email `hello@lemondrop.studio` are placeholders.
 // - Founder bio is drafted from what we know (Kareem Fahmy, computer science, technical support
 //   for production software, Cairo). Review the wording.
-// - Saeid Rabie is real (client work, imagery captured from the live site). Every other project below
+// - Saeid Rabie and L'Arrêt are real (client work, imagery captured from the live sites). Every other project below
 //   is a FICTIONAL placeholder (`placeholder: true`): invented names, briefs and
 //   outcomes that show the format. Replace them with real work, real imagery and real results.
 // - The engagement steps on /studio describe a sensible default process, not a published policy.
@@ -188,28 +188,30 @@ export const projects: Project[] = [
     placeholder: true,
   },
   {
-    slug: 'common-room',
-    title: 'Common Room',
-    client: 'Coworking network',
-    sector: 'Brand and web',
-    year: 2025,
-    services: ['Strategy', 'Design', 'Engineering'],
+    slug: 'larret',
+    title: "L'Arrêt",
+    client: "L'Arrêt Creative House",
+    sector: 'Agency site',
+    year: 2026,
+    services: ['Design', 'Framer build'],
+    url: 'https://larret.co/',
     summary:
-      'A brand system and booking site for a group of shared workspaces, so each location can look like itself and still book like the rest.',
-    palette: ['#2A2C3F', '#EF8A5A', '#E8E8EC'],
+      'The website for a cinematic creative house working across Europe and MENA: its films, its five services and its brand, carried from the identity into a site that moves like their work.',
+    palette: ['#244F43', '#FF75C3', '#F2F2F2'],
     layout: 'row',
     context:
-      'Each space had grown its own logo, website and booking form. Members who moved between locations had to sign up again, and the group had no single place to sell from.',
+      "L'Arrêt came with an identity already made: a deep cinema green, a hot pink, a script-and-capitals logotype and a name that means \"a stop\". They needed one place for their work, their five services and their way of working, that felt like the brand rather than a template wearing its colours.",
     idea:
-      'One frame, many rooms. A shared structure and booking engine, with a small set of slots where each location brings its own colour, photography and voice.',
+      "Take the name as the brief: a site that makes you stop. It opens on film, slows the scroll with large statements in the brand's own type, and lets the green and pink carry every section, from the services and the four-step process to a pink footer that closes on what the word means.",
     craft: [
-      { kind: 'palette', caption: 'A shared ink and ground; each location chooses its own accent.' },
-      { kind: 'flow', caption: 'One account across every location.', steps: ['Pick a space', 'Pick a day', 'Book', 'Walk in'] },
-      { kind: 'layout', caption: 'Location page schematic: shared frame, local slots.', labels: ['Local photos', 'Shared frame', 'Book'] },
+      { kind: 'palette', caption: 'Cinema green, brand pink and white, taken straight from the identity and used at full strength.' },
     ],
     outcome:
-      'Shipped as one site with a location template and a booking flow shared across spaces.',
-    placeholder: true,
+      "Their whole digital presence in one Framer site: work, services, the team, the process and contact. Live at larret.co.",
+    media: {
+      cover: '/work/larret/cover.jpg',
+      coverAlt: "The L'Arrêt home page: a woman in a pink dress in a green cinema, under the line We create what stays",
+    },
   },
   {
     slug: 'night-shift',
