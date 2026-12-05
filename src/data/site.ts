@@ -164,30 +164,6 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: 'baseload',
-    title: 'Baseload',
-    client: 'Energy monitoring start-up',
-    sector: 'Product',
-    year: 2025,
-    services: ['Strategy', 'Design', 'Engineering'],
-    summary:
-      'A dashboard that tells small business owners which machine is wasting money, in plain words, before the bill arrives.',
-    palette: ['#0C2B30', '#7FD3C6', '#EEF3F1'],
-    layout: 'sunrise',
-    context:
-      'The sensors already collected good data. The product showed it as charts only an engineer could read, so the owners paying for it rarely opened it.',
-    idea:
-      'Lead with sentences, not charts. Each morning the app says what changed and what to do about it, and the chart is one tap away for anyone who wants it.',
-    craft: [
-      { kind: 'palette', caption: 'Calm teal for normal, the drop colour only when something needs attention.' },
-      { kind: 'flow', caption: 'From alert to action in one screen.', steps: ['Morning note', 'Open the machine', 'See the cause', 'Book a fix'] },
-      { kind: 'layout', caption: 'Dashboard schematic: the sentence first, the chart second.', labels: ['Chart', 'Morning note', 'Act'] },
-    ],
-    outcome:
-      'Shipped as a responsive web app with a design system the in-house team now extends.',
-    placeholder: true,
-  },
-  {
     slug: 'larret',
     title: "L'Arrêt",
     client: "L'Arrêt Creative House",
@@ -212,6 +188,30 @@ export const projects: Project[] = [
       cover: '/work/larret/cover.jpg',
       coverAlt: "The L'Arrêt home page: a woman in a pink dress in a green cinema, under the line We create what stays",
     },
+  },
+  {
+    slug: 'baseload',
+    title: 'Baseload',
+    client: 'Energy monitoring start-up',
+    sector: 'Product',
+    year: 2025,
+    services: ['Strategy', 'Design', 'Engineering'],
+    summary:
+      'A dashboard that tells small business owners which machine is wasting money, in plain words, before the bill arrives.',
+    palette: ['#0C2B30', '#7FD3C6', '#EEF3F1'],
+    layout: 'sunrise',
+    context:
+      'The sensors already collected good data. The product showed it as charts only an engineer could read, so the owners paying for it rarely opened it.',
+    idea:
+      'Lead with sentences, not charts. Each morning the app says what changed and what to do about it, and the chart is one tap away for anyone who wants it.',
+    craft: [
+      { kind: 'palette', caption: 'Calm teal for normal, the drop colour only when something needs attention.' },
+      { kind: 'flow', caption: 'From alert to action in one screen.', steps: ['Morning note', 'Open the machine', 'See the cause', 'Book a fix'] },
+      { kind: 'layout', caption: 'Dashboard schematic: the sentence first, the chart second.', labels: ['Chart', 'Morning note', 'Act'] },
+    ],
+    outcome:
+      'Shipped as a responsive web app with a design system the in-house team now extends.',
+    placeholder: true,
   },
   {
     slug: 'night-shift',
