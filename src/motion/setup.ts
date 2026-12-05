@@ -5,6 +5,7 @@ import { SplitText } from 'gsap/SplitText';
 import { ease, onPage, onScroll, playIntro, prefersReducedMotion, setLoaderExit, setLoaderFormat, setTransition } from '@/engine';
 import { startIdle } from './idle';
 import { startKit } from './kit';
+import { createRing } from './ring';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -129,6 +130,10 @@ function reel() {
     const titles = slides.map((s) => s.querySelector<HTMLElement>('[data-reel-title]'));
     const fill = root.querySelector<HTMLElement>('[data-reel-fill]');
 
+    // The ring takes over when it can (WebGL2, motion allowed); the slides below are the fallback.
+    const ringOff = workRing(root, slides, titles);
+    if (ringOff) return ringOff;
+
     slides.forEach((s, i) => gsap.set(s, { zIndex: i + 1, clipPath: i ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 0% 0%)' }));
     gsap.set(titles, { yPercent: 140 }); // far enough below the mask that accents stay hidden too
 
@@ -171,6 +176,92 @@ function reel() {
       onLeaveBack: () => { show(-1); },
     });
   });
+}
+
+// The work ring (ring.ts) on the reel's stage: the page scroll turns it, a drag spins it, hovering
+// lights a card in its project's colour. The overlay names the project at the front (or under the
+// pointer); its title changes on its own clock, never scrubbed. Returns a cleanup, or null when the
+// ring cannot run so the reel's slides play instead.
+function workRing(root: HTMLElement, slides: HTMLElement[], titles: (HTMLElement | null)[]) {
+  if (prefersReducedMotion()) return null;
+  const layer = root.querySelector<HTMLElement>('[data-ring]');
+  const canvas = root.querySelector<HTMLCanvasElement>('[data-ring-canvas]');
+  if (!layer || !canvas) return null;
+  const hex = (h: string): [number, number, number] => {
+    const n = parseInt((h || '#ffd829').replace('#', ''), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  };
+  const projects = slides.map((s, i) => ({
+    title: titles[i]?.textContent ?? '',
+    color: hex(s.dataset.color ?? ''),
+    focus: (parseFloat(s.dataset.focus ?? '50') || 50) / 100,
+    source: s.querySelector<HTMLImageElement | SVGSVGElement>('[data-reel-media] img, [data-reel-media] svg'),
+  }));
+  layer.hidden = false;
+  const ring = createRing(canvas, projects);
+  if (!ring) { layer.hidden = true; return null; }
+  root.classList.add('reel--ring');
+
+  const n = slides.length;
+  const total = String(n).padStart(2, '0');
+  const index = layer.querySelector<HTMLElement>('[data-ring-index]');
+  const link = layer.querySelector<HTMLAnchorElement>('[data-ring-link]');
+  const title = layer.querySelector<HTMLElement>('[data-ring-title]');
+  const meta = layer.querySelector<HTMLElement>('[data-ring-meta]');
+  const now = layer.querySelector<HTMLElement>('[data-ring-now]');
+  const ticks = [...layer.querySelectorAll<HTMLElement>('[data-ring-tick]')];
+  const open = (i: number) => slides[i]?.querySelector<HTMLAnchorElement>('a')?.click(); // the Link: page transition
+
+  let shown = -1;
+  let swap: gsap.core.Timeline | null = null;
+  const show = (i: number) => {
+    if (i === shown) return;
+    const first = shown < 0;
+    shown = i;
+    const slide = slides[i];
+    const set = () => {
+      if (title) title.textContent = projects[i].title;
+      if (meta) meta.textContent = slide.querySelector('[data-reel-meta]')?.textContent ?? '';
+      if (link) link.href = slide.querySelector('a')?.getAttribute('href') ?? '#';
+    };
+    if (index) index.textContent = `(${String(i + 1).padStart(2, '0')}/${total})`;
+    if (now) now.textContent = String(i + 1).padStart(2, '0');
+    ticks.forEach((t, k) => t.classList.toggle('is-on', k === i));
+    if (first || !title) { set(); return; }
+    swap?.kill(); // a quick spin past several projects: only the last one lands
+    swap = gsap.timeline()
+      .to(title, { yPercent: -140, duration: 0.26, ease: 'power2.in' }) // 140: accents (Ê) clear the mask too
+      .call(set)
+      .fromTo(title, { yPercent: 140 }, { yPercent: 0, duration: 0.85, ease: ease.out });
+  };
+  show(0);
+
+  const onLink = (e: MouseEvent) => { if (shown >= 0) { e.preventDefault(); open(shown); } };
+  link?.addEventListener('click', onLink);
+  ring.onClick(open);
+
+  const tick = (time: number) => {
+    const r = root.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return; // off screen: draw nothing
+    // From one screen before the stage locks (turning in) to the end of the reel.
+    ring.setScroll(Math.max(-1, Math.min(n - 1, -r.top / innerHeight)));
+    ring.frame(time);
+    show(ring.active());
+    canvas.style.cursor = ring.hovered() >= 0 ? 'pointer' : '';
+  };
+  gsap.ticker.add(tick);
+  const ro = new ResizeObserver(() => ring.resize());
+  ro.observe(canvas);
+
+  return () => {
+    gsap.ticker.remove(tick);
+    ro.disconnect();
+    link?.removeEventListener('click', onLink);
+    swap?.kill();
+    ring.destroy();
+    root.classList.remove('reel--ring');
+    layer.hidden = true;
+  };
 }
 
 function hero() {

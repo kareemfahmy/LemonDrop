@@ -560,6 +560,40 @@ html:not(.motion) .reel__bar { display: none; }
   .reel__link:hover .reel__go { transform: translateX(0.4rem); }
 }
 
+/* The ring layer over the reel's stage (motion/ring.ts). The slides stay as the fallback. */
+.ring {
+  position: absolute; inset: 0; z-index: 10; color: var(--paper);
+  background: radial-gradient(120% 80% at 50% 28%, #1c1c1a 0%, #111110 55%, #0a0a09 100%);
+}
+.ring[hidden] { display: none; }
+.reel--ring .reel__slide, .reel--ring .reel__bar { visibility: hidden; }
+.ring__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.ring__canvas.is-dragging { cursor: grabbing; }
+.ring__info {
+  position: absolute; left: var(--gutter); bottom: calc(var(--u) * 3.2); display: grid; row-gap: 0.7rem;
+  max-width: min(60vw, 52rem); pointer-events: none;
+}
+.ring__name { display: block; overflow: clip; padding-block: 0.2em 0.05em; margin-top: -0.2em; font-size: clamp(2.4rem, 0.9rem + 5.2vw, 6.8rem); pointer-events: auto; color: inherit; }
+.ring__title {
+  display: block; font-family: var(--f-display); font-weight: var(--w-display); text-transform: uppercase;
+  font-size: 1em; line-height: 0.9; letter-spacing: -0.04em; margin-left: -0.04em;
+}
+.ring__meta { color: rgb(239 239 236 / 0.7); }
+.ring__count {
+  position: absolute; left: 50%; bottom: calc(var(--u) * 3.4); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 0.9rem; pointer-events: none;
+}
+.ring__ticks { display: flex; align-items: end; gap: 6px; height: 16px; }
+.ring__tick { width: 2px; height: 9px; background: rgb(239 239 236 / 0.35); transition: height 0.5s var(--e-out), background-color 0.5s var(--e-out); }
+.ring__tick.is-on { height: 16px; background: var(--lemon); }
+.ring__hint { position: absolute; right: var(--gutter); bottom: calc(var(--u) * 3.4); color: rgb(239 239 236 / 0.55); pointer-events: none; }
+.ring__name:focus-visible { outline: 2px solid var(--lemon); outline-offset: 4px; }
+@media (max-width: 767px) {
+  .ring__info { max-width: none; right: var(--gutter); bottom: calc(var(--u) * 6); }
+  .ring__count { bottom: calc(var(--u) * 2.2); }
+  .ring__hint { display: none; }
+}
+
 .work__more { padding: calc(var(--u) * 4) var(--gutter) calc(var(--u) * 7); }
 
 .caps { padding-block: calc(var(--u) * 7) calc(var(--u) * 1.5); overflow-x: clip; }
@@ -789,7 +823,7 @@ html:not(.motion) .reel__bar { display: none; }
 /* ==========================================================================
    The mono voice: labels, navigation, captions and data. Small, uppercase, a little open.
    ========================================================================== */
-.eyebrow, .kit__label, .kit__meta, .hero__foot, .statement__aside, .work__count, .reel__index, .reel__meta, .caps__note, .cap__go,
+.eyebrow, .kit__label, .kit__meta, .hero__foot, .statement__aside, .work__count, .reel__index, .reel__meta, .ring__index, .ring__meta, .ring__count, .ring__hint, .caps__note, .cap__go,
 .footer__time, .footer__nav, .footer__contact, .footer__status, .footer__legal, .page-head__meta, .card__year, .case-head__eyebrow, .case-meta, .next__label,
 .founder__label, .founder__role, .loader__note, .kit__dim text { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.03em; font-size: 13px; }
 .dbtn, .alink, .hero__toggle { text-transform: inherit; letter-spacing: inherit; }
