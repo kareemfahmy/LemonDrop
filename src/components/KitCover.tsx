@@ -9,7 +9,7 @@ const Step = ({ t, c }: { t: string; c: string }) => <rect transform={`${t} tran
 const Drop = ({ t, c }: { t: string; c: string }) => <path transform={`${t} translate(-247 0)`} d={DROP_PATH} fill={c} />;
 
 export function KitCover({ project, className, label = true, variant = 'cover' }: { project: Project; className?: string; label?: boolean; variant?: 'cover' | 'home' }) {
-  // Real work: its own screenshot (4:3). 'home' uses the home-page image when one is set.
+  // Real work: its own screenshot (4:3). 'home' uses the full-screen reel image when one is set.
   if (project.media) {
     const src = (variant === 'home' && project.media.home) || project.media.cover;
     return (

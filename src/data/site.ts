@@ -29,8 +29,10 @@ export type Project = {
   placeholder?: boolean;
   url?: string; // the live site
   // Real imagery. Without it the generated cover (KitCover) stands in.
-  // cover: 4:3 at 2400x1800. home: optional different 4:3 image for the home page (falls back to cover).
-  media?: { cover: string; home?: string; coverAlt: string; intro?: string };
+  // cover: 4:3 at 2400x1800. home: optional full-screen image for the home reel, 16:10 at 2400x1500,
+  // clean imagery without site UI (falls back to cover).
+  // focus: where the subject sits in the home image (CSS object-position), so phones crop to it.
+  media?: { cover: string; home?: string; focus?: string; coverAlt: string; intro?: string };
 };
 
 export const site = {
@@ -160,6 +162,8 @@ export const projects: Project[] = [
     media: {
       intro: '/work/saeid-rabie/intro.mp4', // screen recording of the live site loading: preloader into hero
       cover: '/work/saeid-rabie/cover.jpg',
+      home: '/work/saeid-rabie/home.jpg', // hero photography, site UI hidden, for the full-screen reel
+      focus: '70% 50%',
       coverAlt: 'The Saeid Rabie home page: the founder in black and white beside the salon\'s script logo and the words Hair Salon',
     },
   },
@@ -186,6 +190,8 @@ export const projects: Project[] = [
       "Their whole digital presence in one Framer site: work, services, the team, the process and contact. Live at larret.co.",
     media: {
       cover: '/work/larret/cover.jpg',
+      home: '/work/larret/home.jpg', // hero photography, site UI hidden, for the full-screen reel
+      focus: '84% 50%',
       coverAlt: "The L'Arrêt home page: a woman in a pink dress in a green cinema, under the line We create what stays",
     },
   },

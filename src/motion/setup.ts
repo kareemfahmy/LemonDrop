@@ -17,6 +17,7 @@ export function setupMotion() {
   transition();
   hero();
   caseIntro();
+  reel();
   tone();
   headerAway();
   titles();
@@ -110,6 +111,65 @@ function caseIntro() {
     });
     io.observe(video);
     return () => { io.disconnect(); video.pause(); };
+  });
+}
+
+// Selected work reel (home): the stage sticks while the reel scrolls past it (CSS). Each next slide
+// wipes up over the one before, its image settling from a zoom while the previous image dims and
+// drifts up; the wipes follow the scroll. Titles are not scrubbed: each plays through on its own
+// clock when its project takes over, and leaves the way the scroll is going.
+function reel() {
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('[data-reel]');
+    if (!root || !document.documentElement.classList.contains('motion')) return;
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-reel-slide]')];
+    const n = slides.length;
+    if (!n) return;
+    const media = slides.map((s) => s.querySelector<HTMLElement>('[data-reel-media] > *'));
+    const titles = slides.map((s) => s.querySelector<HTMLElement>('[data-reel-title]'));
+    const fill = root.querySelector<HTMLElement>('[data-reel-fill]');
+
+    slides.forEach((s, i) => gsap.set(s, { zIndex: i + 1, clipPath: i ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 0% 0%)' }));
+    gsap.set(titles, { yPercent: 140 }); // far enough below the mask that accents stay hidden too
+
+    let shown = -1;
+    const show = (b: number) => {
+      if (b === shown) return;
+      const down = b > shown;
+      if (shown >= 0 && titles[shown]) gsap.to(titles[shown], { yPercent: down ? -140 : 140, duration: 0.5, ease: 'power2.in', overwrite: true });
+      if (b >= 0 && titles[b]) gsap.fromTo(titles[b], { yPercent: down ? 140 : -140 }, { yPercent: 0, duration: 1.05, delay: shown >= 0 ? 0.12 : 0, ease: ease.out, overwrite: true });
+      shown = b;
+    };
+
+    // The first project arrives with the reel: its image settles as the stage comes up to the top.
+    gsap.fromTo(media[0], { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: root, start: 'top bottom', end: 'top top', scrub: true } });
+
+    const tl = gsap.timeline({ defaults: { ease: 'none' } });
+    for (let i = 1; i < n; i++) {
+      const t = i - 1 + 0.12;
+      tl.fromTo(slides[i], { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power2.inOut' }, t)
+        .fromTo(media[i], { scale: 1.28, yPercent: 10 }, { scale: 1, yPercent: 0, duration: 0.85, ease: 'power2.out' }, t)
+        .to(media[i - 1], { yPercent: -14, opacity: 0.4, duration: 0.8, ease: 'power1.in' }, t);
+    }
+    if (fill) tl.fromTo(fill, { scaleX: 1 / n }, { scaleX: 1, duration: Math.max(n - 1, 0.001) }, 0);
+    tl.set({}, {}, Math.max(n - 1, 0.001));
+
+    ScrollTrigger.create({
+      trigger: root,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.3,
+      animation: tl,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => { if (shown >= 0) show(Math.min(n - 1, Math.max(0, Math.floor(self.progress * (n - 1) + 0.4)))); },
+    });
+    // The first title rises once the reel is well on screen, and resets once it has left below.
+    ScrollTrigger.create({
+      trigger: root,
+      start: 'top 45%',
+      onEnter: () => show(0),
+      onLeaveBack: () => { show(-1); },
+    });
   });
 }
 

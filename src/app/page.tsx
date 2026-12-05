@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { CairoTime } from '@/components/CairoTime';
 import { Hero } from '@/components/Hero';
 import { ArrowLink } from '@/components/Links';
-import { WorkPlates } from '@/components/WorkPlates';
+import { WorkReel } from '@/components/WorkReel';
 import { capabilities, projects, statement } from '@/data/site';
 
 export default function Home() {
@@ -79,9 +79,11 @@ export default function Home() {
           <h2 id="work-title" className="work__title display" data-split="lines">Selected work</h2>
           <p className="work__count">Four projects, each built from the same three parts</p>
         </div>
-        <WorkPlates items={projects} />
-        <p className="work__more"><ArrowLink href="/work/">See every project</ArrowLink></p>
       </section>
+      <WorkReel items={projects} />
+      <div className="work__more" data-tone="light">
+        <ArrowLink href="/work/">See every project</ArrowLink>
+      </div>
     </>
   );
 }

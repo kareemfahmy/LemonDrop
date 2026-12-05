@@ -512,29 +512,55 @@ html:not(.js) .hero__toggle { display: none; }
 .rule__labels span::before { content: '[ '; }
 .rule__labels span::after { content: ' ]'; }
 
-.work { padding-block: calc(var(--u) * 7) calc(var(--u) * 7); }
+.work { padding-block: calc(var(--u) * 7) calc(var(--u) * 5); }
 .work__head { display: flex; justify-content: space-between; align-items: end; gap: var(--gutter); padding-inline: var(--gutter); margin-bottom: calc(var(--u) * 5); }
 .work__title { font-size: var(--t-xl); }
 .work__count { font-size: var(--t-s); color: var(--muted); }
-.work__more { padding: calc(var(--u) * 4) var(--gutter) 0; }
 
-/* Plates: two landscape visuals per row */
-.plates {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 5) var(--gutter);
-  padding-inline: var(--gutter);
+/* Reel: selected work on the home page, one project per screen.
+   Motion: the reel is N screens tall and its stage sticks to the viewport while the slides wipe
+   over each other (setup.ts, reel). Without motion the slides stack, one screen each. */
+.reel { position: relative; background: var(--ink); }
+.reel__stage { position: relative; }
+.reel__slide { position: relative; height: 100svh; overflow: clip; background: var(--ink); }
+html.motion .reel { height: calc(var(--reel-n) * 100svh); }
+html.motion .reel__stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+html.motion .reel__slide { position: absolute; inset: 0; }
+.reel__link { display: block; position: absolute; inset: 0; color: var(--paper); }
+.reel__media { position: absolute; inset: 0; display: block; overflow: clip; }
+.reel__media > * { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%); will-change: transform; }
+.reel__shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgb(10 10 9 / 0.72) 0%, rgb(10 10 9 / 0.18) 38%, rgb(10 10 9 / 0) 60%),
+              linear-gradient(to bottom, rgb(10 10 9 / 0.35) 0%, rgb(10 10 9 / 0) 22%);
 }
-.plate__link { display: block; }
-.plate__media { display: block; aspect-ratio: 4 / 3; overflow: clip; border-radius: 0; transition: border-radius 0.7s var(--e-out); }
-.plate__media svg { width: 100%; height: 100%; transition: scale 0.9s var(--e-out); }
-.plate__cap { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 0.75rem; color: var(--muted); }
-.plate__name { font: inherit; text-transform: inherit; letter-spacing: inherit; color: var(--fg); }
-.plate__link:focus-visible { outline-offset: 6px; }
-.plate__link:focus-visible .plate__media { border-radius: 0 50vmax 50vmax 0; }
+.reel__info {
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto auto; row-gap: 0.9rem;
+  padding: calc(var(--u) * 4.5) var(--gutter) calc(var(--u) * 3.2);
+}
+.reel__index { grid-row: 1; }
+.reel__name { /* the title's mask, sized in the title's own ems so accents (Ê) fit inside it */
+  grid-row: 3; display: block; overflow: clip; font-size: clamp(3rem, 0.4rem + 10vw, 11.5rem);
+  padding-block: 0.2em 0.05em; margin-top: -0.2em;
+}
+.reel__title {
+  display: block; font-family: var(--f-display); font-weight: var(--w-display); text-transform: uppercase;
+  font-size: 1em; line-height: 0.88; letter-spacing: -0.045em; margin-left: -0.04em;
+}
+.reel__meta {
+  grid-row: 4; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  color: rgb(239 239 236 / 0.78);
+}
+.reel__go { color: var(--paper); transition: transform 0.5s var(--e-out); }
+.reel__bar { position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(var(--u) * 1.6); height: 1px; background: rgb(239 239 236 / 0.22); z-index: 5; pointer-events: none; }
+.reel__fill { position: absolute; inset: 0; background: var(--paper); transform-origin: 0 50%; transform: scaleX(0); }
+html:not(.motion) .reel__bar { display: none; }
+.reel__link:focus-visible { outline: 2px solid var(--lemon); outline-offset: -6px; }
 @media (hover: hover) {
-  .plate__link:hover .plate__media { border-radius: 0 50vmax 50vmax 0; }
-  .plate__link:hover .plate__media svg { scale: 1.05; }
-  .plate__link:hover .plate__cap { color: var(--fg); }
+  .reel__link:hover .reel__go { transform: translateX(0.4rem); }
 }
+
+.work__more { padding: calc(var(--u) * 4) var(--gutter) calc(var(--u) * 7); }
 
 .caps { padding-block: calc(var(--u) * 7) calc(var(--u) * 1.5); overflow-x: clip; }
 .caps__head { position: relative; margin-bottom: calc(var(--u) * 6); }
@@ -763,7 +789,7 @@ html:not(.js) .hero__toggle { display: none; }
 /* ==========================================================================
    The mono voice: labels, navigation, captions and data. Small, uppercase, a little open.
    ========================================================================== */
-.eyebrow, .kit__label, .kit__meta, .hero__foot, .statement__aside, .work__count, .plate__cap, .caps__note, .cap__go,
+.eyebrow, .kit__label, .kit__meta, .hero__foot, .statement__aside, .work__count, .reel__index, .reel__meta, .caps__note, .cap__go,
 .footer__time, .footer__nav, .footer__contact, .footer__status, .footer__legal, .page-head__meta, .card__year, .case-head__eyebrow, .case-meta, .next__label,
 .founder__label, .founder__role, .loader__note, .kit__dim text { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.03em; font-size: 13px; }
 .dbtn, .alink, .hero__toggle { text-transform: inherit; letter-spacing: inherit; }
@@ -789,7 +815,6 @@ html:not(.js) .hero__toggle { display: none; }
 }
 
 @media (max-width: 767px) {
-  .plates { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 4); }
   .footer { position: relative; min-height: 0; }
   .footer__lead, .footer__nav, .footer__contact { grid-column: 1 / -1; }
   .footer__field { min-height: 13rem; }
@@ -875,9 +900,9 @@ html.thread-away .hero__title .wm__g--d .wm__shape { visibility: hidden; }
 
 /* Real project imagery fills the same frames the generated covers do. */
 .work-img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.plate__media .work-img, .card__media .work-img { transition: scale 0.9s var(--e-out); }
+.card__media .work-img { transition: scale 0.9s var(--e-out); }
 @media (hover: hover) {
-  .plate__link:hover .plate__media .work-img, .card:hover .card__media .work-img { scale: 1.05; }
+  .card:hover .card__media .work-img { scale: 1.05; }
 }
 .case-cover__media:has(.work-img) { aspect-ratio: 4 / 3; }
 .work-img--intro { background: #fff; } /* matches the recording's first frame while it loads */
