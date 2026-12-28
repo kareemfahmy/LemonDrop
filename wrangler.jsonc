@@ -3,6 +3,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lemondrop",
   "compatibility_date": "2026-09-01",
+  // Runs before every deploy, so Cloudflare builds the site even with no build command set in the dashboard.
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./out",
     "html_handling": "auto-trailing-slash",
