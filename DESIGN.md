@@ -1,6 +1,6 @@
 # LemonDrop: design record
 
-The planning artifacts for lemondrop.studio. Later passes must stay consistent with this file.
+The planning artifacts for thelemondrop.agency. Later passes must stay consistent with this file.
 
 ## Phase 0: Brief
 
@@ -28,7 +28,7 @@ Gap between the letters: 18 units. Three parts, two straight, one curved. Everyt
 ### Assumptions (mirrored in `src/data/site.ts` and the final hand-off)
 
 - Studio name LemonDrop, founder Kareem Fahmy, based in Cairo (UTC+2/+3), remote clients. From project memory.
-- Domain `lemondrop.studio` and email `hello@lemondrop.studio` are placeholders.
+- Domain is `thelemondrop.agency`. The email `hello@lemondrop.studio` is still a placeholder.
 - All four case studies are fictional placeholders (`placeholder: true`). Their client types match real work the studio does (commerce, product UI, brand sites), but names, briefs and outcomes are invented and say so.
 - No awards, client logos or metrics anywhere.
 

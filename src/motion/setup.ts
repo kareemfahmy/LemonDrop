@@ -1,4 +1,4 @@
-// Global motion for lemondrop.studio. Runs once on the client, before the first page initializes.
+// Global motion for thelemondrop.agency. Runs once on the client, before the first page initializes.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';

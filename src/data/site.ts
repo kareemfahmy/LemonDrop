@@ -1,7 +1,7 @@
-// All visible content for lemondrop.studio lives here.
+// All visible content for thelemondrop.agency lives here.
 //
 // Assumptions (mirrored in DESIGN.md and the hand-off; replace before launch):
-// - Production URL `https://lemondrop.studio` and email `hello@lemondrop.studio` are placeholders.
+// - Production URL is `https://thelemondrop.agency`. The email `hello@lemondrop.studio` is still a placeholder.
 // - Founder bio is drafted from what we know (Kareem Fahmy, computer science, technical support
 //   for production software, Cairo). Review the wording.
 // - Saeid Rabie and L'Arrêt are real (client work, imagery captured from the live sites). Every other project below
@@ -38,7 +38,7 @@ export type Project = {
 export const site = {
   name: 'LemonDrop',
   role: 'Digital solutions studio',
-  url: 'https://lemondrop.studio',
+  url: 'https://thelemondrop.agency',
   description:
     'LemonDrop is a digital studio in Cairo. We plan, design and engineer websites, online stores, apps and the systems behind them, for clients anywhere.',
   email: 'hello@lemondrop.studio',
